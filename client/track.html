@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Complaint — VoiceBox | Campus Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main id="main-content" class="py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-9">
+          <div class="text-center mb-4">
+            <span class="text-uppercase fw-bold small" style="color: var(--cc-teal); letter-spacing: .08em;">Public VoiceBox Tracker</span>
+            <h1 class="display-6 fw-bold mb-1">Track Your Complaint</h1>
+            <p class="text-muted">Enter your VoiceBox tracking ID to inspect live resolution stages and coordinator updates.</p>
+          </div>
+
+          <div class="cc-card p-3 p-md-4 mb-4">
+            <form id="track-search-form" class="row g-2 align-items-center">
+              <div class="col-sm">
+                <label for="track-id-input" class="visually-hidden">Tracking ID</label>
+                <input type="text" id="track-id-input" class="form-control form-control-lg" placeholder="Enter Tracking ID (e.g. VB-4821)" required>
+              </div>
+              <div class="col-sm-auto">
+                <button type="submit" class="btn btn-indigo btn-lg w-100 px-4">
+                  <i class="bi bi-search me-2"></i>Track
+                </button>
+              </div>
+            </form>
+            <div class="mt-3 d-flex flex-wrap align-items-center gap-2 small">
+              <span class="text-muted">Try sample IDs:</span>
+              <button type="button" class="btn btn-sm btn-light border sample-track-btn" data-id="VB-4821">VB-4821</button>
+              <button type="button" class="btn btn-sm btn-light border sample-track-btn" data-id="VB-4823">VB-4823 (Anon)</button>
+              <button type="button" class="btn btn-sm btn-light border sample-track-btn" data-id="VB-4825">VB-4825 (Resolved)</button>
+              <button type="button" class="btn btn-sm btn-light border sample-track-btn" data-id="VB-4826">VB-4826 (Escalated)</button>
+            </div>
+          </div>
+
+          <div id="track-result-area"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/js/pages/track.js"></script>
+</body>
+</html>
