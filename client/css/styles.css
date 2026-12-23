@@ -1,30 +1,30 @@
 /* ==========================================================================
    Campus Connect ("VoiceBox") — Design System & Stylesheet
-   Palette: Deep Indigo #16194A | Amber #FFB703 | Teal #12B5A2 | Rose #EF476F
-   Light Background: #F6F7FC
+   Palette: Ocean Blue #173B67 | Sky #35A8D4 | Gold #F6C453 | Coral #E86F63
+   Light Background: #F3F8FC
    Typography: Bricolage Grotesque (Headings) & DM Sans (Body)
    ========================================================================== */
 
 :root {
-  --cc-indigo: #16194A;
-  --cc-indigo-dark: #0F1136;
-  --cc-indigo-soft: #262B6E;
-  --cc-amber: #FFB703;
-  --cc-amber-dark: #E09E00;
-  --cc-teal: #12B5A2;
-  --cc-teal-dark: #0D8F80;
-  --cc-rose: #EF476F;
-  --cc-rose-dark: #D63259;
-  --cc-bg: #F6F7FC;
+  --cc-indigo: #173B67;
+  --cc-indigo-dark: #102747;
+  --cc-indigo-soft: #2865A3;
+  --cc-amber: #F6C453;
+  --cc-amber-dark: #D99B22;
+  --cc-teal: #35A8D4;
+  --cc-teal-dark: #247FA8;
+  --cc-rose: #E86F63;
+  --cc-rose-dark: #C85049;
+  --cc-bg: #F3F8FC;
   --cc-surface: #FFFFFF;
-  --cc-border: #E2E6F3;
-  --cc-text: #16194A;
-  --cc-muted: #5B6180;
-  --cc-shadow-sm: 0 4px 14px rgba(22, 25, 74, 0.06);
-  --cc-shadow-md: 0 12px 32px rgba(22, 25, 74, 0.1);
-  --cc-shadow-lg: 0 20px 50px rgba(22, 25, 74, 0.14);
-  --cc-radius: 16px;
-  --cc-radius-sm: 10px;
+  --cc-border: #DDE8F0;
+  --cc-text: #20354B;
+  --cc-muted: #63788E;
+  --cc-shadow-sm: 0 4px 14px rgba(23, 59, 103, 0.06);
+  --cc-shadow-md: 0 12px 32px rgba(23, 59, 103, 0.1);
+  --cc-shadow-lg: 0 20px 50px rgba(23, 59, 103, 0.14);
+  --cc-radius: 18px;
+  --cc-radius-sm: 12px;
 }
 
 *,
@@ -39,7 +39,9 @@ html {
 
 body {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: var(--cc-bg);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(53, 168, 212, 0.07), transparent 34rem),
+    var(--cc-bg);
   color: var(--cc-text);
   line-height: 1.6;
   min-height: 100vh;
@@ -60,9 +62,9 @@ h1, h2, h3, h4, h5, h6,
 
 /* Visible Keyboard Focus */
 :focus-visible {
-  outline: 3px solid var(--cc-amber) !important;
+  outline: 3px solid var(--cc-teal) !important;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(22, 25, 74, 0.25) !important;
+  box-shadow: 0 0 0 4px rgba(53, 168, 212, 0.2) !important;
 }
 
 .skip-link {
@@ -84,10 +86,10 @@ h1, h2, h3, h4, h5, h6,
    Shared Navbar & Footer
    ========================================================================== */
 .cc-navbar {
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(226, 230, 243, 0.9);
-  box-shadow: 0 8px 30px rgba(22, 25, 74, 0.07);
+  border-bottom: 1px solid rgba(221, 232, 240, 0.9);
+  box-shadow: 0 8px 30px rgba(23, 59, 103, 0.06);
   min-height: 72px;
 }
 
@@ -122,7 +124,7 @@ h1, h2, h3, h4, h5, h6,
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
-  box-shadow: 0 6px 14px rgba(22, 25, 74, 0.2);
+  box-shadow: 0 6px 14px rgba(23, 59, 103, 0.18);
 }
 
 .cc-nav-link {
@@ -136,7 +138,7 @@ h1, h2, h3, h4, h5, h6,
 .cc-nav-link:hover,
 .cc-nav-link.active {
   color: var(--cc-indigo) !important;
-  background-color: rgba(22, 25, 74, 0.065);
+  background-color: rgba(53, 168, 212, 0.1);
   transform: translateY(-1px);
 }
 
@@ -165,7 +167,8 @@ h1, h2, h3, h4, h5, h6,
    ========================================================================== */
 .btn {
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 12px;
+  padding-inline: 1rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
@@ -183,7 +186,7 @@ h1, h2, h3, h4, h5, h6,
   background-color: var(--cc-indigo-soft);
   border-color: var(--cc-indigo-soft);
   color: #FFFFFF;
-  box-shadow: 0 8px 20px rgba(22, 25, 74, 0.25);
+  box-shadow: 0 8px 20px rgba(23, 59, 103, 0.22);
 }
 
 .btn-amber {
@@ -196,7 +199,7 @@ h1, h2, h3, h4, h5, h6,
   background-color: var(--cc-amber-dark);
   border-color: var(--cc-amber-dark);
   color: var(--cc-indigo);
-  box-shadow: 0 8px 20px rgba(255, 183, 3, 0.35);
+  box-shadow: 0 8px 20px rgba(246, 196, 83, 0.3);
 }
 
 .btn-teal {
@@ -209,7 +212,7 @@ h1, h2, h3, h4, h5, h6,
   background-color: var(--cc-teal-dark);
   border-color: var(--cc-teal-dark);
   color: #FFFFFF;
-  box-shadow: 0 8px 20px rgba(18, 181, 162, 0.3);
+  box-shadow: 0 8px 20px rgba(53, 168, 212, 0.28);
 }
 
 .btn-rose {
@@ -239,12 +242,31 @@ h1, h2, h3, h4, h5, h6,
   border: 1px solid var(--cc-border);
   border-radius: var(--cc-radius);
   box-shadow: var(--cc-shadow-sm);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .cc-card-hover:hover {
   transform: translateY(-4px);
   box-shadow: var(--cc-shadow-md);
+  border-color: #C8DDED;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--cc-border);
+  border-radius: 12px;
+  color: var(--cc-text);
+  background-color: rgba(255, 255, 255, 0.92);
+}
+
+.form-control::placeholder {
+  color: #8899A9;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--cc-teal);
+  box-shadow: 0 0 0 0.22rem rgba(53, 168, 212, 0.16);
 }
 
 /* Authentication and account creation */
@@ -254,8 +276,8 @@ h1, h2, h3, h4, h5, h6,
   display: flex;
   align-items: center;
   background:
-    radial-gradient(circle at 12% 20%, rgba(255, 183, 3, 0.12), transparent 22rem),
-    radial-gradient(circle at 88% 82%, rgba(18, 181, 162, 0.11), transparent 24rem),
+    radial-gradient(circle at 12% 20%, rgba(246, 196, 83, 0.12), transparent 22rem),
+    radial-gradient(circle at 88% 82%, rgba(53, 168, 212, 0.11), transparent 24rem),
     var(--cc-bg);
 }
 
@@ -267,17 +289,17 @@ h1, h2, h3, h4, h5, h6,
   min-height: 680px;
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 24px 70px rgba(22, 25, 74, 0.16);
-  border: 1px solid rgba(226, 230, 243, 0.9);
+  box-shadow: 0 24px 70px rgba(23, 59, 103, 0.14);
+  border: 1px solid rgba(221, 232, 240, 0.9);
 }
 
 .auth-showcase {
   padding: 52px;
   color: #fff;
   background:
-    linear-gradient(145deg, rgba(22, 25, 74, 0.08), rgba(22, 25, 74, 0.72)),
-    radial-gradient(circle at 82% 15%, rgba(18, 181, 162, 0.55), transparent 15rem),
-    linear-gradient(135deg, #16194A, #272C75);
+    linear-gradient(145deg, rgba(23, 59, 103, 0.08), rgba(16, 39, 71, 0.78)),
+    radial-gradient(circle at 82% 15%, rgba(53, 168, 212, 0.42), transparent 15rem),
+    linear-gradient(135deg, #173B67, #2865A3);
   flex-direction: column;
   justify-content: space-between;
   position: relative;
@@ -300,9 +322,9 @@ h1, h2, h3, h4, h5, h6,
   align-items: center;
   width: fit-content;
   border-radius: 999px;
-  background: rgba(255, 183, 3, 0.16);
-  color: #ffd66b;
-  border: 1px solid rgba(255, 183, 3, 0.26);
+  background: rgba(246, 196, 83, 0.16);
+  color: #FFE08A;
+  border: 1px solid rgba(246, 196, 83, 0.26);
   padding: 0.45rem 0.75rem;
   font-size: 0.78rem;
   font-weight: 800;
@@ -349,7 +371,7 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: rgba(255, 183, 3, 0.14);
+  background: rgba(246, 196, 83, 0.14);
   color: var(--cc-amber);
 }
 
@@ -387,7 +409,7 @@ h1, h2, h3, h4, h5, h6,
   background: var(--cc-indigo);
   color: var(--cc-amber);
   font-size: 1.25rem;
-  box-shadow: 0 10px 24px rgba(22, 25, 74, 0.18);
+  box-shadow: 0 10px 24px rgba(23, 59, 103, 0.16);
 }
 .auth-card-heading h1 { margin: 0 0 2px; font-size: 1.85rem; }
 .auth-card-heading p { margin: 0; color: var(--cc-muted); font-size: 0.9rem; }
@@ -451,7 +473,7 @@ h1, h2, h3, h4, h5, h6,
 }
 .demo-account-card:hover,
 .demo-account-card.selected {
-  border-color: rgba(22, 25, 74, 0.28);
+  border-color: rgba(23, 59, 103, 0.24);
   background: #fff;
   transform: translateX(3px);
   box-shadow: var(--cc-shadow-sm);
@@ -466,7 +488,7 @@ h1, h2, h3, h4, h5, h6,
 }
 .demo-account-card code {
   color: var(--cc-indigo);
-  background: rgba(22, 25, 74, 0.055);
+  background: rgba(23, 59, 103, 0.055);
   border-radius: 7px;
   padding: 5px 7px;
   font-size: 0.68rem;
@@ -478,9 +500,9 @@ h1, h2, h3, h4, h5, h6,
   display: grid;
   place-items: center;
 }
-.demo-role.student { background: rgba(18, 181, 162, 0.12); color: var(--cc-teal-dark); }
-.demo-role.faculty { background: rgba(255, 183, 3, 0.16); color: var(--cc-amber-dark); }
-.demo-role.admin { background: rgba(22, 25, 74, 0.1); color: var(--cc-indigo); }
+.demo-role.student { background: rgba(53, 168, 212, 0.12); color: var(--cc-teal-dark); }
+.demo-role.faculty { background: rgba(246, 196, 83, 0.16); color: var(--cc-amber-dark); }
+.demo-role.admin { background: rgba(23, 59, 103, 0.1); color: var(--cc-indigo); }
 
 .register-page { align-items: flex-start; }
 .register-shell { max-width: 760px; margin: 0 auto; }
@@ -488,7 +510,7 @@ h1, h2, h3, h4, h5, h6,
   display: block;
   border: 1px solid rgba(226, 230, 243, 0.9);
   border-radius: 24px;
-  box-shadow: 0 24px 70px rgba(22, 25, 74, 0.13);
+  box-shadow: 0 24px 70px rgba(23, 59, 103, 0.12);
   padding: 38px;
 }
 .role-selector {
@@ -515,7 +537,7 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: rgba(22, 25, 74, 0.07);
+  background: rgba(23, 59, 103, 0.07);
   color: var(--cc-indigo);
   flex: 0 0 auto;
 }
@@ -524,8 +546,8 @@ h1, h2, h3, h4, h5, h6,
 .role-option small { color: var(--cc-muted); font-size: 0.72rem; }
 .role-option.active {
   border-color: var(--cc-indigo);
-  background: rgba(22, 25, 74, 0.035);
-  box-shadow: 0 8px 18px rgba(22, 25, 74, 0.08);
+  background: rgba(23, 59, 103, 0.035);
+  box-shadow: 0 8px 18px rgba(23, 59, 103, 0.08);
   transform: translateY(-2px);
 }
 .staff-registration-panel {
@@ -542,7 +564,7 @@ h1, h2, h3, h4, h5, h6,
   display: grid;
   place-items: center;
   margin: 0 auto 14px;
-  background: rgba(22, 25, 74, 0.08);
+  background: rgba(23, 59, 103, 0.08);
   color: var(--cc-indigo);
   font-size: 1.35rem;
 }
@@ -566,9 +588,9 @@ h1, h2, h3, h4, h5, h6,
    Landing Page Hero & Animated VoiceBox Complaint Box
    ========================================================================== */
 .hero-section {
-  background: radial-gradient(circle at 85% 20%, rgba(18, 181, 162, 0.22), transparent 40%),
-              radial-gradient(circle at 12% 80%, rgba(255, 183, 3, 0.16), transparent 45%),
-              linear-gradient(135deg, #16194A 0%, #1F2466 60%, #141740 100%);
+  background: radial-gradient(circle at 85% 20%, rgba(53, 168, 212, 0.28), transparent 40%),
+              radial-gradient(circle at 12% 80%, rgba(246, 196, 83, 0.16), transparent 45%),
+              linear-gradient(135deg, #173B67 0%, #2865A3 60%, #102747 100%);
   color: #FFFFFF;
   position: relative;
   overflow: hidden;
@@ -625,7 +647,7 @@ h1, h2, h3, h4, h5, h6,
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(18, 181, 162, 0.35), rgba(255, 183, 3, 0.12), transparent 70%);
+  background: radial-gradient(circle, rgba(53, 168, 212, 0.35), rgba(246, 196, 83, 0.12), transparent 70%);
   top: 25px;
   filter: blur(12px);
 }
@@ -743,7 +765,7 @@ h1, h2, h3, h4, h5, h6,
   padding: 14px 16px;
   color: #FFFFFF;
   text-align: center;
-  box-shadow: 0 8px 18px rgba(22, 25, 74, 0.22);
+  box-shadow: 0 8px 18px rgba(23, 59, 103, 0.2);
 }
 
 .voicebox-lock-dot {
@@ -751,7 +773,7 @@ h1, h2, h3, h4, h5, h6,
   height: 12px;
   border-radius: 50%;
   background: var(--cc-teal);
-  box-shadow: 0 0 0 4px rgba(18, 181, 162, 0.25);
+  box-shadow: 0 0 0 4px rgba(53, 168, 212, 0.22);
 }
 
 /* ==========================================================================
@@ -822,7 +844,7 @@ h1, h2, h3, h4, h5, h6,
   gap: 0.35rem;
 }
 
-.status-received    { background: #EAEFFB; color: #262B6E; }
+.status-received    { background: #E6F3F9; color: #235E8D; }
 .status-assigned    { background: #FFF4D6; color: #8A5A00; }
 .status-in-progress { background: #DFF6F3; color: #0B7468; }
 .status-resolved    { background: #E3F9EC; color: #146C43; }
@@ -857,7 +879,7 @@ h1, h2, h3, h4, h5, h6,
   color: var(--cc-muted);
   font-weight: 700;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(22, 25, 74, 0.1);
+  box-shadow: 0 2px 8px rgba(23, 59, 103, 0.1);
   transition: transform 0.25s ease, background-color 0.25s ease;
 }
 
@@ -951,7 +973,7 @@ h1, h2, h3, h4, h5, h6,
 .success-tick-circle {
   stroke: var(--cc-teal);
   stroke-width: 3;
-  fill: rgba(18, 181, 162, 0.1);
+  fill: rgba(53, 168, 212, 0.1);
   stroke-dasharray: 166;
   stroke-dashoffset: 166;
   animation: tickStroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
@@ -993,7 +1015,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .accordion-button:not(.collapsed) {
-  background-color: rgba(22, 25, 74, 0.05);
+  background-color: rgba(23, 59, 103, 0.05);
   color: var(--cc-indigo);
 }
 
@@ -1103,7 +1125,7 @@ h1, h2, h3, h4, h5, h6,
   gap: 0.2rem;
   padding: 0.35rem 0.6rem;
   border-radius: 999px;
-  background: #F1F3FB;
+  background: #EFF5FA;
   color: var(--cc-indigo);
   font-size: 0.78rem;
   font-weight: 700;
@@ -1151,7 +1173,7 @@ h1, h2, h3, h4, h5, h6,
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: #F1F3FB;
+  background: #EFF5FA;
   color: var(--cc-indigo);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1229,7 +1251,7 @@ h1, h2, h3, h4, h5, h6,
 .poll-filter-tab.is-active {
   background: #FFFFFF;
   color: var(--cc-indigo);
-  box-shadow: 0 1px 4px rgba(22, 25, 74, 0.12);
+  box-shadow: 0 1px 4px rgba(23, 59, 103, 0.1);
 }
 
 .poll-filter-tab:focus-visible {
@@ -1312,7 +1334,7 @@ h1, h2, h3, h4, h5, h6,
 
 .poll-category {
   color: var(--cc-indigo);
-  background: #F1F3FB;
+  background: #EFF5FA;
 }
 
 .poll-state { background: #F2F4F8; color: #5B6180; }
@@ -1524,7 +1546,7 @@ h1, h2, h3, h4, h5, h6,
   height: 64px;
   border-radius: 18px;
   margin: 0 auto 1rem;
-  background: rgba(22, 25, 74, 0.06);
+  background: rgba(23, 59, 103, 0.06);
   color: var(--cc-indigo);
   display: flex;
   align-items: center;

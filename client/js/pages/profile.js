@@ -3,7 +3,7 @@ import { initLayout, requireAuth, escapeHtml, showToast } from '../common.js';
 
 function hydrateCard(user) {
   const avatar = document.getElementById('profile-avatar');
-  avatar.style.background = user.avatar_color || '#16194A';
+  avatar.style.background = user.avatar_color || '#173B67';
   avatar.textContent = (user.full_name || 'U').trim().charAt(0).toUpperCase();
   document.getElementById('prof-display-name').textContent = user.full_name;
   document.getElementById('prof-display-email').textContent = user.email;

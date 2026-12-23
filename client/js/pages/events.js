@@ -13,10 +13,10 @@ let createEventModal = null;
 let attendeesModal = null;
 
 const GRADIENTS = [
-  'linear-gradient(135deg, #16194A, #39429B)',
-  'linear-gradient(135deg, #0D8F80, #12B5A2)',
-  'linear-gradient(135deg, #C92A54, #EF476F)',
-  'linear-gradient(135deg, #D98E00, #FFB703)'
+  'linear-gradient(135deg, #173B67, #2865A3)',
+  'linear-gradient(135deg, #247FA8, #35A8D4)',
+  'linear-gradient(135deg, #C85049, #E86F63)',
+  'linear-gradient(135deg, #D99B22, #F6C453)'
 ];
 
 async function loadEvents() {

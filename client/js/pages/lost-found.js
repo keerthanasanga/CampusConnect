@@ -302,7 +302,7 @@ async function loadItems() {
 
         const thumbHtml = item.photoUrl
           ? `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.title)}" class="item-thumb">`
-          : `<div class="event-banner-placeholder rounded-top-4" style="background: ${item.itemType === 'lost' ? 'linear-gradient(135deg, #C92A54, #EF476F)' : 'linear-gradient(135deg, #0D8F80, #12B5A2)'};"><i class="bi bi-bag-check" aria-hidden="true"></i></div>`;
+          : `<div class="event-banner-placeholder rounded-top-4" style="background: ${item.itemType === 'lost' ? 'linear-gradient(135deg, #C85049, #E86F63)' : 'linear-gradient(135deg, #247FA8, #35A8D4)'};"><i class="bi bi-bag-check" aria-hidden="true"></i></div>`;
 
         return `
           <div class="col-md-6 col-lg-4">

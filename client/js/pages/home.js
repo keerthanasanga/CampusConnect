@@ -5,43 +5,43 @@ const TOPIC_CARDS = [
   {
     name: 'Academics',
     icon: 'bi-mortarboard-fill',
-    gradient: 'linear-gradient(135deg, #16194A 0%, #39429B 100%)',
+    gradient: 'linear-gradient(135deg, #173B67 0%, #2865A3 100%)',
     desc: 'Lectures, lab equipment, exam timetables, and syllabus feedback.'
   },
   {
     name: 'Infrastructure',
     icon: 'bi-building-fill-gear',
-    gradient: 'linear-gradient(135deg, #0D8F80 0%, #12B5A2 100%)',
+    gradient: 'linear-gradient(135deg, #247FA8 0%, #35A8D4 100%)',
     desc: 'Wi-Fi connectivity, projectors, ACs, classrooms, and restrooms.'
   },
   {
     name: 'Hostel',
     icon: 'bi-houses-fill',
-    gradient: 'linear-gradient(135deg, #D98E00 0%, #FFB703 100%)',
+    gradient: 'linear-gradient(135deg, #D99B22 0%, #F6C453 100%)',
     desc: 'Dormitory plumbing, solar water heaters, laundry, and reading rooms.'
   },
   {
     name: 'Canteen',
     icon: 'bi-cup-hot-fill',
-    gradient: 'linear-gradient(135deg, #C92A54 0%, #EF476F 100%)',
+    gradient: 'linear-gradient(135deg, #C85049 0%, #E86F63 100%)',
     desc: 'Mess food quality, hygiene, water filters, and allergen labels.'
   },
   {
     name: 'Transport',
     icon: 'bi-bus-front-fill',
-    gradient: 'linear-gradient(135deg, #1E3A8A 0%, #0EA5E9 100%)',
+    gradient: 'linear-gradient(135deg, #2C5364 0%, #35A8D4 100%)',
     desc: 'Shuttle routes, punctuality, evening buses, and campus parking.'
   },
   {
     name: 'Safety and conduct',
     icon: 'bi-shield-check',
-    gradient: 'linear-gradient(135deg, #5B21B6 0%, #9333EA 100%)',
+    gradient: 'linear-gradient(135deg, #2865A3 0%, #5B9BC8 100%)',
     desc: 'Campus lighting, gate security, anti-ragging cell, and conduct.'
   },
   {
     name: 'Other',
     icon: 'bi-chat-dots-fill',
-    gradient: 'linear-gradient(135deg, #334155 0%, #64748B 100%)',
+    gradient: 'linear-gradient(135deg, #495D73 0%, #8098AE 100%)',
     desc: 'General suggestions, campus amenities, and miscellaneous requests.'
   }
 ];
@@ -176,7 +176,7 @@ async function loadOverview() {
           .map(
             (ev) => `
               <article class="cc-card p-3 d-flex align-items-start gap-3">
-                <div class="rounded-3 text-center px-3 py-2 flex-shrink-0" style="background: rgba(22, 25, 74, 0.08); min-width: 72px;">
+                <div class="rounded-3 text-center px-3 py-2 flex-shrink-0" style="background: rgba(23, 59, 103, 0.08); min-width: 72px;">
                   <div class="small fw-bold text-uppercase" style="color: var(--cc-rose);">${new Date(ev.eventDate).toLocaleDateString('en-US', { month: 'short' })}</div>
                   <div class="fs-4 fw-bold font-display" style="color: var(--cc-indigo);">${new Date(ev.eventDate).getDate() || ''}</div>
                 </div>
