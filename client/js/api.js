@@ -6,6 +6,9 @@ export async function apiRequest(path, options = {}) {
   const fetchOptions = {
     method,
     credentials: 'include',
+    // Public data such as departments can change after a deployment; avoid
+    // phones reusing an older empty API response from their browser cache.
+    cache: method === 'GET' ? 'no-store' : 'default',
     headers: { ...headers }
   };
 
