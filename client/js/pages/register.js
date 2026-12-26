@@ -40,27 +40,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
- try {
-  const res = await apiRequest('/public/overview');
+  try {
+    const res = await apiRequest('/public/departments');
+    const departments = res.data?.departments || [];
+    departmentInput.replaceChildren();
 
-  console.log('Public overview response:', res);
-  console.log('Departments:', res.data?.departments);
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = departments.length
+      ? 'Select department (optional)'
+      : 'No departments available';
+    departmentInput.appendChild(placeholder);
 
-  const select = document.getElementById('reg-dept');
-
-  if (res.data?.departments?.length) {
-    res.data.departments.forEach((d) => {
-      const opt = document.createElement('option');
-      opt.value = d.id;
-      opt.textContent = `${d.name} (${d.code})`;
-      select.appendChild(opt);
+    departments.forEach((department) => {
+      const option = document.createElement('option');
+      option.value = department.id;
+      option.textContent = `${department.name} (${department.code})`;
+      departmentInput.appendChild(option);
     });
-  } else {
-    console.warn('No departments received from the API.');
+
+    departmentInput.disabled = departments.length === 0;
+    if (!departments.length) departmentInput.required = false;
+  } catch (error) {
+    departmentInput.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Unable to load departments';
+    departmentInput.appendChild(placeholder);
+    departmentInput.disabled = true;
+    console.error('Failed to load departments:', error);
   }
-} catch (error) {
-  console.error('Failed to load departments:', error);
-}
 
   document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();

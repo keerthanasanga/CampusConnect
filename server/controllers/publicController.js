@@ -44,4 +44,9 @@ async function getPublicOverview(_req, res) {
   });
 }
 
-module.exports = wrapHandlers({ getPublicOverview });
+async function getPublicDepartments(_req, res) {
+  const departments = await departmentModel.listDepartments();
+  return res.json({ success: true, data: { departments } });
+}
+
+module.exports = wrapHandlers({ getPublicOverview, getPublicDepartments });
