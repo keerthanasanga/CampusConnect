@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const departmentLabel = document.getElementById('reg-dept-label');
   const submitButton = document.getElementById('register-btn');
   let selectedRole = 'student';
+  let departmentsStatus = 'loading';
   let departmentsLoaded = false;
 
   roleButtons.forEach((button) => {
@@ -32,16 +33,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       rollInput.disabled = isFaculty;
       rollInput.value = isFaculty ? '' : rollInput.value;
       rollLabel.textContent = isFaculty ? 'Roll Number (students only)' : 'Roll Number';
-      departmentInput.required = isFaculty;
+      departmentInput.required = isFaculty && departmentsLoaded;
       departmentLabel.textContent = isFaculty ? 'Department' : 'Department (optional)';
       departmentInput.options[0].textContent = isFaculty ? 'Select your department' : 'Select department (optional)';
       submitButton.textContent = isFaculty ? 'Create Faculty Account' : 'Create Student Account';
       submitButton.classList.toggle('btn-teal', isFaculty);
       submitButton.classList.toggle('btn-amber', !isFaculty);
-      if (isFaculty && !departmentsLoaded) {
+      if (isFaculty && departmentsStatus === 'failed') {
         const alertEl = document.getElementById('register-alert');
         alertEl.textContent = 'Departments are not available yet. Please refresh the page and try again.';
         alertEl.classList.remove('d-none');
+      } else if (departmentsStatus === 'loading') {
+        const alertEl = document.getElementById('register-alert');
+        alertEl.textContent = 'Loading departments...';
+        alertEl.classList.remove('d-none');
+      } else {
+        document.getElementById('register-alert').classList.add('d-none');
       }
     });
   });
@@ -67,7 +74,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     departmentInput.disabled = false;
     departmentsLoaded = departments.length > 0;
-    if (!departments.length) departmentInput.required = false;
+    departmentsStatus = departmentsLoaded ? 'loaded' : 'failed';
+    departmentInput.required = selectedRole === 'faculty' && departmentsLoaded;
+    const alertEl = document.getElementById('register-alert');
+    if (departmentsLoaded) {
+      alertEl.classList.add('d-none');
+    } else if (selectedRole === 'faculty') {
+      alertEl.textContent = 'No departments are configured. Please contact your administrator.';
+      alertEl.classList.remove('d-none');
+    }
   } catch (error) {
     departmentInput.replaceChildren();
     const placeholder = document.createElement('option');
@@ -77,6 +92,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     departmentInput.disabled = false;
     departmentInput.required = false;
     departmentsLoaded = false;
+    departmentsStatus = 'failed';
+    if (selectedRole === 'faculty') {
+      const alertEl = document.getElementById('register-alert');
+      alertEl.textContent = 'Departments could not be loaded. Please refresh the page and try again.';
+      alertEl.classList.remove('d-none');
+    }
     console.error('Failed to load departments:', error);
   }
 
