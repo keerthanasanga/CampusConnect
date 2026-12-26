@@ -7,6 +7,7 @@ import {
   renderEmptyState,
   showToast
 } from '../common.js';
+import { renderStatCard } from '../charts.js';
 
 let currentUser = null;
 let postModal = null;
@@ -34,6 +35,18 @@ async function loadNotices() {
   try {
     const res = await apiRequest(`/notices?${params.toString()}`);
     const items = res.data.items || [];
+    const pinnedCount = items.filter((n) => n.isPinned).length;
+    const catCount = new Set(items.map((n) => n.category)).size;
+    const attachCount = items.filter((n) => n.attachmentUrl).length;
+    const kpiRow = document.getElementById('notices-kpi-row');
+    if (kpiRow) {
+      kpiRow.innerHTML = `
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'blue', icon: 'bi-megaphone-fill', label: 'Total Notices', value: items.length, sub: 'Matching current view' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'amber', icon: 'bi-pin-angle-fill', label: 'Pinned Circulars', value: pinnedCount, trendText: 'Priority', trendTone: 'amber', sub: 'Highlighted on home' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'violet', icon: 'bi-grid-fill', label: 'Categories', value: catCount, sub: 'Departments covered' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'green', icon: 'bi-paperclip', label: 'With Attachments', value: attachCount, sub: 'PDFs & images' })}</div>
+      `;
+    }
     document.getElementById('notices-results-label').textContent =
       `${items.length} ${items.length === 1 ? 'notice' : 'notices'} found`;
 

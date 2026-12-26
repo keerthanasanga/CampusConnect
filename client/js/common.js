@@ -2,6 +2,39 @@ import { apiRequest } from './api.js';
 
 let currentUserCache = null;
 
+function applyTheme(theme) {
+  const normalized = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', normalized);
+  document.documentElement.setAttribute('data-bs-theme', normalized);
+  try {
+    localStorage.setItem('cc-theme', normalized);
+  } catch {
+    // Ignore storage errors (private mode, etc.)
+  }
+  const btn = document.getElementById('cc-theme-toggle');
+  if (btn) {
+    const isDark = normalized === 'dark';
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.setAttribute('title', isDark ? 'Light mode' : 'Dark mode');
+    btn.innerHTML = `<i class="bi ${isDark ? 'bi-sun-fill' : 'bi-moon-stars-fill'}" aria-hidden="true"></i>`;
+  }
+}
+
+function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem('cc-theme');
+  } catch {
+    saved = null;
+  }
+  if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    saved = 'dark';
+  }
+  applyTheme(saved || 'light');
+}
+
+initTheme();
+
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';
   return String(value)
@@ -202,6 +235,154 @@ export function animateCounter(el, targetValue, duration = 1000) {
   requestAnimationFrame(tick);
 }
 
+function mountCommandPalette(navItems, user) {
+  const commands = [
+    ...navItems.map((item) => ({ ...item, icon: 'bi-arrow-right-short' })),
+    ...(user
+      ? [
+          {
+            label: 'My Dashboard',
+            href: getDashboardUrlForRole(user.role),
+            icon: 'bi-grid'
+          },
+          { label: 'Profile & Security', href: '/profile.html', icon: 'bi-person' }
+        ]
+      : [
+          { label: 'Sign in', href: '/login.html', icon: 'bi-box-arrow-in-right' },
+          { label: 'Create an account', href: '/register.html', icon: 'bi-person-plus' }
+        ])
+  ];
+
+  let backdrop = document.getElementById('cc-command-palette');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'cc-command-palette';
+    backdrop.className = 'cc-cmd-backdrop';
+    backdrop.hidden = true;
+    backdrop.innerHTML = `
+      <section class="cc-cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cc-cmd-title">
+        <div class="cc-cmd-input-row">
+          <i class="bi bi-search text-muted" aria-hidden="true"></i>
+          <label id="cc-cmd-title" class="visually-hidden" for="cc-cmd-input">Search campus pages</label>
+          <input id="cc-cmd-input" class="cc-cmd-input" type="search" placeholder="Search pages and actions..." autocomplete="off">
+          <button type="button" class="btn-close" data-command-close aria-label="Close quick navigation"></button>
+        </div>
+        <div id="cc-cmd-results" class="cc-cmd-list" role="listbox" aria-label="Navigation results"></div>
+        <div class="cc-cmd-footer"><span>Navigate campus in fewer clicks</span><span><kbd>↑</kbd> <kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</span></div>
+      </section>
+    `;
+    document.body.appendChild(backdrop);
+  }
+
+  const input = backdrop.querySelector('#cc-cmd-input');
+  const results = backdrop.querySelector('#cc-cmd-results');
+  const trigger = document.getElementById('cc-command-open');
+  let activeIndex = 0;
+  let visibleCommands = commands;
+
+  const renderResults = () => {
+    const query = input.value.trim().toLocaleLowerCase();
+    visibleCommands = commands.filter((command) => command.label.toLocaleLowerCase().includes(query));
+    activeIndex = visibleCommands.length ? Math.min(activeIndex, visibleCommands.length - 1) : -1;
+    results.innerHTML = visibleCommands.length
+      ? `<div class="cc-cmd-group-label">Campus Connect</div>${visibleCommands
+          .map(
+            (command, index) => `
+              <button type="button" class="cc-cmd-item ${index === activeIndex ? 'is-active' : ''}" role="option" aria-selected="${index === activeIndex}" data-command-index="${index}">
+                <i class="bi ${command.icon}" aria-hidden="true"></i><span>${escapeHtml(command.label)}</span>
+                <span class="cc-cmd-hint">${escapeHtml(command.href)}</span>
+              </button>
+            `
+          )
+          .join('')}`
+      : '<p class="small text-muted text-center my-3">No matching pages. Try another search.</p>';
+  };
+
+  const close = () => {
+    backdrop.hidden = true;
+    document.removeEventListener('keydown', handleGlobalShortcut);
+    if (trigger) trigger.focus();
+  };
+
+  const open = () => {
+    backdrop.hidden = false;
+    input.value = '';
+    activeIndex = 0;
+    renderResults();
+    input.focus();
+    document.addEventListener('keydown', handleGlobalShortcut);
+  };
+
+  const handleGlobalShortcut = (event) => {
+    if (event.key === 'Escape') {
+      close();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const focusable = [input, ...results.querySelectorAll('button[data-command-index]'), backdrop.querySelector('[data-command-close]')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+
+    if (event.target !== input) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!visibleCommands.length) return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      activeIndex = (activeIndex + direction + visibleCommands.length) % visibleCommands.length;
+      renderResults();
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+      window.location.href = visibleCommands[activeIndex].href;
+    }
+  };
+
+  input.addEventListener('input', () => {
+    activeIndex = 0;
+    renderResults();
+  });
+  results.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-command-index]');
+    if (button) window.location.href = visibleCommands[Number(button.dataset.commandIndex)].href;
+  });
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop || event.target.closest('[data-command-close]')) close();
+  });
+
+  if (trigger) trigger.addEventListener('click', open);
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+  });
+}
+
+function brandLogoHtml() {
+  return `
+    <span class="cc-logo" aria-hidden="true">
+      <svg class="cc-logo-cap" viewBox="0 0 64 40" focusable="false">
+        <polygon points="32,2 62,14 32,26 2,14" fill="currentColor"></polygon>
+        <path d="M16 18v8c6 7 26 7 32 0v-8" fill="currentColor"></path>
+        <path d="M34 14v16" stroke="#F5C451" stroke-width="2" stroke-linecap="round"></path>
+        <circle cx="34" cy="32" r="2.4" fill="#F5C451"></circle>
+      </svg>
+      <span class="cc-logo-lockup">
+        <span class="cc-logo-c">C</span>
+        <span class="cc-logo-stack"><span>AMPUS</span><span>ONNECT</span></span>
+      </span>
+    </span>
+  `;
+}
+
 export async function initLayout(activeKey = '') {
   const headerSlot = document.getElementById('app-navbar');
   const footerSlot = document.getElementById('app-footer');
@@ -229,9 +410,20 @@ export async function initLayout(activeKey = '') {
       )
       .join('');
 
+    const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const themeToggleHtml = `
+      <button type="button" id="cc-theme-toggle" class="cc-theme-toggle" aria-label="${currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}" title="${currentTheme === 'dark' ? 'Light mode' : 'Dark mode'}">
+        <i class="bi ${currentTheme === 'dark' ? 'bi-sun-fill' : 'bi-moon-stars-fill'}" aria-hidden="true"></i>
+      </button>
+    `;
+
     const authHtml = user
       ? `
         <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          ${themeToggleHtml}
+          <button type="button" id="cc-command-open" class="cc-nav-search-btn" aria-label="Search campus pages" aria-keyshortcuts="Control+K Meta+K">
+            <i class="bi bi-search" aria-hidden="true"></i><span>Quick find</span><span class="cc-cmd-hint">Ctrl K</span>
+          </button>
           <a href="${getDashboardUrlForRole(user.role)}" class="btn btn-sm btn-outline-indigo">
             <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
           </a>
@@ -255,6 +447,10 @@ export async function initLayout(activeKey = '') {
       `
       : `
         <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          ${themeToggleHtml}
+          <button type="button" id="cc-command-open" class="cc-nav-search-btn" aria-label="Search campus pages" aria-keyshortcuts="Control+K Meta+K">
+            <i class="bi bi-search" aria-hidden="true"></i><span>Quick find</span><span class="cc-cmd-hint">Ctrl K</span>
+          </button>
           <a href="/login.html" class="btn btn-sm btn-outline-indigo">Sign in</a>
           <a href="/register.html" class="btn btn-sm btn-amber">Register</a>
         </div>
@@ -264,9 +460,8 @@ export async function initLayout(activeKey = '') {
       <a class="skip-link" href="#main-content">Skip to main content</a>
       <nav class="navbar navbar-expand-lg sticky-top cc-navbar" aria-label="Primary navigation">
         <div class="container">
-          <a class="cc-brand" href="/index.html">
-            <span class="cc-brand-badge"><i class="bi bi-chat-square-heart-fill" aria-hidden="true"></i></span>
-            <span>Campus<span style="color: var(--cc-teal);">Connect</span></span>
+          <a class="cc-brand" href="/index.html" aria-label="Campus Connect home">
+            ${brandLogoHtml()}
           </a>
           <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ccNavbarNav" aria-controls="ccNavbarNav" aria-expanded="false" aria-label="Toggle navigation menu">
             <span class="navbar-toggler-icon"></span>
@@ -280,6 +475,16 @@ export async function initLayout(activeKey = '') {
         </div>
       </nav>
     `;
+
+    mountCommandPalette(navItems, user);
+
+    const themeBtn = document.getElementById('cc-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+    }
 
     const logoutBtn = document.getElementById('cc-logout-btn');
     if (logoutBtn) {
@@ -305,12 +510,15 @@ export async function initLayout(activeKey = '') {
           <div class="row g-4">
             <div class="col-lg-4">
               <div class="d-flex align-items-center gap-2 mb-3">
-                <span class="cc-brand-badge"><i class="bi bi-chat-square-heart-fill" aria-hidden="true"></i></span>
-                <span class="fs-5 fw-bold text-white font-display">Campus Connect &bull; VoiceBox</span>
+                ${brandLogoHtml()}
               </div>
-              <p class="small mb-2">
-                Crestview Institute of Technology's unified campus communication portal — built for transparent grievance resolution, notices, events, lost &amp; found, and student feedback.
+              <p class="small mb-3">
+                Crestview Institute of Technology's unified campus studio — built for transparent grievance resolution, notices, events, lost &amp; found, and student feedback.
               </p>
+              <span class="cc-footer-pill">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                Zero-Identity Anonymous Mode
+              </span>
             </div>
             <div class="col-6 col-lg-2">
               <h2 class="h6 text-white fw-bold mb-3">VoiceBox</h2>

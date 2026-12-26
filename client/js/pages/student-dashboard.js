@@ -11,23 +11,99 @@ import {
   renderEmptyState,
   showToast
 } from '../common.js';
+import {
+  renderStatCard,
+  renderDonutChart,
+  renderProgressList,
+  renderWeekStrip,
+  renderKanbanBoard
+} from '../charts.js';
 
 let resolutionModalInstance = null;
 
+function switchView(view) {
+  document.getElementById('student-complaints-list').classList.toggle('d-none', view !== 'list');
+  document.getElementById('student-complaints-board').classList.toggle('d-none', view !== 'board');
+  document.querySelectorAll('[data-stu-view]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.stuView === view);
+  });
+}
+
+async function loadCampusWeek() {
+  try {
+    const res = await apiRequest('/public/overview');
+    const upcomingEvents = res.data.upcomingEvents || [];
+    const evListHtml = upcomingEvents.length
+      ? upcomingEvents
+          .slice(0, 2)
+          .map(
+            (ev, idx) => `
+              <a href="/events.html" class="ft-mini-event">
+                <span class="rounded-circle mt-1 flex-shrink-0" style="width:9px;height:9px;background:${idx === 0 ? '#2563EB' : '#F59E0B'};"></span>
+                <div class="min-w-0">
+                  <div class="fw-bold small text-truncate" style="color: var(--cc-indigo);">${escapeHtml(ev.title)}</div>
+                  <div class="text-muted" style="font-size:0.72rem;">${formatDateTime(ev.eventDate)}</div>
+                </div>
+              </a>
+            `
+          )
+          .join('')
+      : '<div class="small text-muted">No upcoming events right now.</div>';
+    document.getElementById('stu-week-calendar').innerHTML = `${renderWeekStrip(upcomingEvents)}<div class="d-grid gap-2">${evListHtml}</div>`;
+  } catch {
+    document.getElementById('stu-week-calendar').innerHTML = renderWeekStrip([]);
+  }
+}
+
 async function loadMyComplaints() {
   const container = document.getElementById('student-complaints-list');
+  const boardContainer = document.getElementById('student-complaints-board');
   container.innerHTML = renderSpinner('Loading your complaints...');
 
   const params = new URLSearchParams({
     search: document.getElementById('sf-search').value.trim(),
     status: document.getElementById('sf-status').value,
     urgency: document.getElementById('sf-urgency').value,
-    limit: '25'
+    limit: '50'
   });
 
   try {
     const res = await apiRequest(`/complaints?${params.toString()}`);
     const items = res.data.items || [];
+
+    const total = items.length;
+    const inProg = items.filter((c) => ['Assigned', 'In progress'].includes(c.status)).length;
+    const resolved = items.filter((c) => ['Resolved', 'Closed'].includes(c.status)).length;
+    const received = items.filter((c) => c.status === 'Received').length;
+    const high = items.filter((c) => c.urgency === 'High' && !['Resolved', 'Closed'].includes(c.status)).length;
+    const resPct = total ? Math.round((resolved / total) * 100) : 0;
+
+    document.getElementById('stu-sb-total').textContent = total;
+    document.getElementById('stu-kpi-row').innerHTML = `
+      <div class="col-6 col-xl-3">${renderStatCard({ tone: 'blue', icon: 'bi-chat-square-text-fill', label: 'Submitted', value: total, trendText: `${received} new`, trendTone: 'info', sub: 'Non-anonymous tickets' })}</div>
+      <div class="col-6 col-xl-3">${renderStatCard({ tone: 'amber', icon: 'bi-clock-history', label: 'In Progress', value: inProg, trendText: 'Active', trendTone: 'amber', sub: 'Being reviewed' })}</div>
+      <div class="col-6 col-xl-3">${renderStatCard({ tone: 'green', icon: 'bi-check-circle-fill', label: 'Resolved / Closed', value: resolved, trendText: `↑ ${resPct}%`, trendTone: 'up', sub: 'Completion rate' })}</div>
+      <div class="col-6 col-xl-3">${renderStatCard({ tone: 'violet', icon: 'bi-flag-fill', label: 'High Priority', value: high, trendText: high ? 'Open' : 'Clear', trendTone: high ? 'down' : 'up', sub: 'Active urgent items' })}</div>
+    `;
+
+    const topicCounts = {};
+    items.forEach((c) => { topicCounts[c.topic] = (topicCounts[c.topic] || 0) + 1; });
+    document.getElementById('stu-topic-progress').innerHTML = renderProgressList(
+      Object.entries(topicCounts).map(([label, count]) => ({ label, count })),
+      'Submit a complaint to see your topic stats.'
+    );
+
+    document.getElementById('stu-status-donut').innerHTML = renderDonutChart({
+      total,
+      centerLabel: 'My Tickets',
+      segments: [
+        { label: 'Resolved / Closed', value: resolved, color: '#10B981' },
+        { label: 'In Progress', value: inProg, color: '#2563EB' },
+        { label: 'Received', value: received, color: '#CBD5E1' }
+      ]
+    });
+
+    boardContainer.innerHTML = `<div class="ft-panel">${renderKanbanBoard(items)}</div>`;
 
     if (!items.length) {
       container.innerHTML = renderEmptyState({
@@ -47,7 +123,7 @@ async function loadMyComplaints() {
               <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
                 <div class="flex-grow-1">
                   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge text-bg-dark">${escapeHtml(c.trackingId)}</span>
+                    <span class="badge text-bg-dark font-mono">${escapeHtml(c.trackingId)}</span>
                     ${getStatusBadge(c.status)}
                     ${getUrgencyBadge(c.urgency)}
                     <span class="badge bg-light text-dark border">${escapeHtml(c.topic)}</span>
@@ -118,8 +194,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   const user = await requireAuth(['student']);
   if (!user) return;
 
-  document.getElementById('student-name-heading').textContent = user.full_name;
+  document.getElementById('student-name-heading').textContent = (user.full_name || 'Student').split(' ')[0];
   resolutionModalInstance = new window.bootstrap.Modal(document.getElementById('resolutionModal'));
+
+  document.querySelectorAll('[data-stu-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.stuView));
+  });
 
   document.getElementById('student-filter-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -145,5 +225,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  loadCampusWeek();
   loadMyComplaints();
 });

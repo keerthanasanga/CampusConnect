@@ -1,47 +1,48 @@
 import { apiRequest } from '../api.js';
 import { initLayout, escapeHtml, formatDate, formatDateTime, animateCounter, renderEmptyState } from '../common.js';
+import { renderDonutChart, renderProgressList, renderWeekStrip } from '../charts.js';
 
 const TOPIC_CARDS = [
   {
     name: 'Academics',
     icon: 'bi-mortarboard-fill',
-    gradient: 'linear-gradient(135deg, #173B67 0%, #2865A3 100%)',
+    photo: '/assets/scene-academics.jpg',
     desc: 'Lectures, lab equipment, exam timetables, and syllabus feedback.'
   },
   {
     name: 'Infrastructure',
     icon: 'bi-building-fill-gear',
-    gradient: 'linear-gradient(135deg, #247FA8 0%, #35A8D4 100%)',
+    photo: '/assets/campus-bg.jpg',
     desc: 'Wi-Fi connectivity, projectors, ACs, classrooms, and restrooms.'
   },
   {
     name: 'Hostel',
     icon: 'bi-houses-fill',
-    gradient: 'linear-gradient(135deg, #D99B22 0%, #F6C453 100%)',
+    photo: '/assets/scene-hostel.jpg',
     desc: 'Dormitory plumbing, solar water heaters, laundry, and reading rooms.'
   },
   {
     name: 'Canteen',
     icon: 'bi-cup-hot-fill',
-    gradient: 'linear-gradient(135deg, #C85049 0%, #E86F63 100%)',
+    photo: '/assets/scene-canteen.jpg',
     desc: 'Mess food quality, hygiene, water filters, and allergen labels.'
   },
   {
     name: 'Transport',
     icon: 'bi-bus-front-fill',
-    gradient: 'linear-gradient(135deg, #2C5364 0%, #35A8D4 100%)',
+    photo: '/assets/campus-bg.jpg',
     desc: 'Shuttle routes, punctuality, evening buses, and campus parking.'
   },
   {
     name: 'Safety and conduct',
     icon: 'bi-shield-check',
-    gradient: 'linear-gradient(135deg, #2865A3 0%, #5B9BC8 100%)',
+    photo: '/assets/students-campus.jpg',
     desc: 'Campus lighting, gate security, anti-ragging cell, and conduct.'
   },
   {
     name: 'Other',
     icon: 'bi-chat-dots-fill',
-    gradient: 'linear-gradient(135deg, #495D73 0%, #8098AE 100%)',
+    photo: '/assets/writing-note.jpg',
     desc: 'General suggestions, campus amenities, and miscellaneous requests.'
   }
 ];
@@ -100,18 +101,15 @@ function renderTopicCards() {
   grid.innerHTML = TOPIC_CARDS.map(
     (t) => `
       <div class="col-12 col-sm-6 col-lg-3 reveal is-visible">
-        <a href="/submit-complaint.html?topic=${encodeURIComponent(t.name)}" class="topic-card">
-          <div class="topic-visual-wrap">
-            <div class="topic-visual" style="background: ${t.gradient};">
-              <div class="topic-icon-orb">
-                <i class="bi ${t.icon}" aria-hidden="true"></i>
-              </div>
-            </div>
+        <a href="/submit-complaint.html?topic=${encodeURIComponent(t.name)}" class="topic-card lp-topic">
+          <div class="lp-topic-photo">
+            <img src="${t.photo}" alt="" loading="lazy">
+            <span class="lp-topic-chip"><i class="bi ${t.icon}" aria-hidden="true"></i> Post here</span>
           </div>
-          <div class="p-3">
-            <h3 class="h5 fw-bold mb-1">${escapeHtml(t.name)}</h3>
-            <p class="small text-muted mb-2">${escapeHtml(t.desc)}</p>
-            <span class="small fw-bold" style="color: var(--cc-teal-dark);">Submit under ${escapeHtml(t.name)} &rarr;</span>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <h3 class="h6 fw-bold mb-1">${escapeHtml(t.name)}</h3>
+            <p class="small text-muted mb-3 flex-grow-1">${escapeHtml(t.desc)}</p>
+            <span class="topic-card-cta">Drop a complaint <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
           </div>
         </a>
       </div>
@@ -133,6 +131,62 @@ async function loadOverview() {
     animateCounter(document.getElementById('stat-students'), data.stats.activeStudents);
     animateCounter(document.getElementById('stat-departments'), data.stats.departmentsCount);
     animateCounter(document.getElementById('stat-returned'), data.stats.itemsReturned);
+
+    const totalComplaints = Number(data.stats.complaintsTotal) || 0;
+    const resolvedComplaints = Number(data.stats.complaintsResolved) || 0;
+    const activeComplaints = Math.max(0, totalComplaints - resolvedComplaints);
+    const ratePct = totalComplaints > 0 ? Math.round((resolvedComplaints / totalComplaints) * 100) : 0;
+
+    const postedEl = document.getElementById('lp-posted-count');
+    if (postedEl) animateCounter(postedEl, totalComplaints);
+
+    const rateBadge = document.getElementById('stat-resolved-rate');
+    if (rateBadge) rateBadge.textContent = `↑ ${ratePct}%`;
+    const resPanelBadge = document.getElementById('home-res-badge');
+    if (resPanelBadge) resPanelBadge.textContent = `${ratePct}% Resolved`;
+
+    // Campus Progress List
+    const deptProgressEl = document.getElementById('home-dept-progress');
+    if (deptProgressEl) {
+      const catList = (data.departments || []).map((d) => ({
+        label: d.name,
+        count: Number(d.complaint_count) || 0,
+        rightLabel: `${d.complaint_count || 0} tickets`
+      }));
+      deptProgressEl.innerHTML = renderProgressList(
+        catList,
+        'Departments are ready to receive VoiceBox submissions.'
+      );
+    }
+
+    // Donut Overview
+    const donutEl = document.getElementById('home-overview-donut');
+    if (donutEl) {
+      donutEl.innerHTML = renderDonutChart({
+        total: totalComplaints,
+        centerLabel: 'Total Tickets',
+        segments: [
+          { label: 'Resolved / Closed', value: resolvedComplaints, color: '#10B981' },
+          { label: 'In Review / Open', value: activeComplaints, color: '#2563EB' },
+          { label: 'Lost Items Returned', value: Number(data.stats.itemsReturned) || 0, color: '#7C3AED' }
+        ]
+      });
+    }
+
+    // This Week Calendar Strip
+    const weekEl = document.getElementById('home-week-calendar');
+    if (weekEl) {
+      const evMini = (data.upcomingEvents || []).slice(0, 2).map((ev, i) => `
+        <a href="/events.html" class="ft-mini-event">
+          <span class="rounded-circle mt-1 flex-shrink-0" style="width:9px;height:9px;background:${i === 0 ? '#2563EB' : '#F59E0B'};"></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate" style="color: var(--cc-indigo);">${escapeHtml(ev.title)}</div>
+            <div class="text-muted" style="font-size:0.72rem;">${formatDateTime(ev.eventDate)}</div>
+          </div>
+        </a>
+      `).join('');
+      weekEl.innerHTML = `${renderWeekStrip(data.upcomingEvents || [])}<div class="d-grid gap-2">${evMini || '<div class="small text-muted">No upcoming events this week.</div>'}</div>`;
+    }
 
     const noticesEl = document.getElementById('pinned-notices-list');
     if (noticesEl) {
@@ -175,8 +229,8 @@ async function loadOverview() {
         eventsEl.innerHTML = data.upcomingEvents
           .map(
             (ev) => `
-              <article class="cc-card p-3 d-flex align-items-start gap-3">
-                <div class="rounded-3 text-center px-3 py-2 flex-shrink-0" style="background: rgba(23, 59, 103, 0.08); min-width: 72px;">
+              <article class="cc-card cc-card-hover p-3 d-flex align-items-start gap-3">
+                <div class="rounded-3 text-center px-3 py-2 flex-shrink-0" style="background: var(--cc-teal-soft); min-width: 72px;">
                   <div class="small fw-bold text-uppercase" style="color: var(--cc-rose);">${new Date(ev.eventDate).toLocaleDateString('en-US', { month: 'short' })}</div>
                   <div class="fs-4 fw-bold font-display" style="color: var(--cc-indigo);">${new Date(ev.eventDate).getDate() || ''}</div>
                 </div>

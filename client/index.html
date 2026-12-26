@@ -6,75 +6,76 @@
   <title>Campus Connect — VoiceBox &amp; Student Portal | Crestview Institute</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="/js/theme-init.js"></script>
   <link href="/css/styles.css" rel="stylesheet">
 </head>
-<body>
+<body class="page-home">
   <div id="app-navbar"></div>
 
   <main id="main-content">
-    <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="container">
-        <div class="row align-items-center g-5">
-          <div class="col-lg-7">
-            <span class="hero-pill mb-3">
-              <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
-              <span id="hero-college-name">Crestview Institute of Technology</span> &bull; VoiceBox Portal
-            </span>
-            <h1 class="display-4 fw-bold hero-heading mb-3" style="min-height: 2.5em;">
-              <span id="typing-headline">Voice every campus concern.</span><span class="typing-cursor" aria-hidden="true"></span>
-            </h1>
-            <p class="lead text-white-50 mb-4" style="max-width: 580px;">
-              Campus Connect brings students, faculty heads, and administration together in one transparent hub. Drop a concern into VoiceBox — identified or 100% anonymous — and follow every step until resolution.
-            </p>
-            <div class="d-flex flex-wrap gap-3 mb-4">
-              <a href="/submit-complaint.html" class="btn btn-amber btn-lg px-4">
-                <i class="bi bi-send-fill me-2" aria-hidden="true"></i>Drop a Complaint
-              </a>
-              <a href="/track.html" class="btn btn-outline-light btn-lg px-4">
-                <i class="bi bi-search me-2" aria-hidden="true"></i>Track Status
-              </a>
+    <section class="lp-hero" aria-label="Post a campus complaint">
+      <div class="lp-hero-bg" aria-hidden="true">
+        <img src="/assets/campus-bg.jpg" alt="">
+      </div>
+      <div class="lp-hero-veil" aria-hidden="true"></div>
+      <div class="container position-relative">
+        <div class="row align-items-center g-4 g-xl-5">
+          <div class="col-lg-6">
+            <div class="lp-copy">
+              <span class="hero-pill mb-3">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                <span id="hero-college-name">Crestview Institute of Technology</span>
+              </span>
+              <h1 class="lp-heading">
+                <span id="typing-headline">Voice every campus concern.</span><span class="typing-cursor" aria-hidden="true"></span>
+              </h1>
+              <p class="lp-lead">
+                Post a complaint in VoiceBox — with your name, or fully anonymous. It routes to the right department, and you can follow every step with a tracking ID.
+              </p>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <a href="/submit-complaint.html" class="btn btn-indigo btn-lg px-4">
+                  <i class="bi bi-send-fill me-2" aria-hidden="true"></i>Drop a Complaint
+                </a>
+                <a href="/track.html" class="btn btn-outline-indigo btn-lg px-4">
+                  <i class="bi bi-search me-2" aria-hidden="true"></i>Track Status
+                </a>
+              </div>
+              <form id="hero-track-form" class="hero-track-bar mb-3">
+                <label for="hero-track-input" class="visually-hidden">Enter Complaint Tracking ID</label>
+                <input id="hero-track-input" type="text" class="form-control" placeholder="Enter Tracking ID (e.g. VB-4821)" aria-label="Tracking ID">
+                <button type="submit" class="btn btn-teal text-nowrap px-4">Track <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+              </form>
+              <div class="hero-trust-row">
+                <span><i class="bi bi-incognito" aria-hidden="true"></i>Anonymous mode</span>
+                <span><i class="bi bi-clock-history" aria-hidden="true"></i>7-day escalation</span>
+                <span><i class="bi bi-check2-circle" aria-hidden="true"></i>Live status</span>
+              </div>
             </div>
-            <!-- Quick Tracking Lookup -->
-            <form id="hero-track-form" class="bg-white bg-opacity-10 p-2 rounded-3 d-flex gap-2" style="max-width: 440px;">
-              <label for="hero-track-input" class="visually-hidden">Enter Complaint Tracking ID</label>
-              <input id="hero-track-input" type="text" class="form-control border-0" placeholder="Enter Tracking ID (e.g. VB-4821)" aria-label="Tracking ID">
-              <button type="submit" class="btn btn-teal text-nowrap px-3">Track</button>
-            </form>
           </div>
 
-          <div class="col-lg-5 text-center">
-            <div class="voicebox-stage" aria-label="Animated VoiceBox complaint box illustration">
-              <div class="voicebox-glow"></div>
-              <div class="paper-slip paper-slip-2" aria-hidden="true">
-                <span class="slip-tag">HOSTEL</span>
-                <div class="slip-line"></div>
-                <div class="slip-line short"></div>
-              </div>
-              <div class="paper-slip paper-slip-1" aria-hidden="true">
-                <span class="slip-tag">VOICEBOX</span>
-                <div class="slip-line"></div>
-                <div class="slip-line short"></div>
-              </div>
-              <div class="paper-slip paper-slip-3" aria-hidden="true">
-                <span class="slip-tag">ANON</span>
-                <div class="slip-line"></div>
-                <div class="slip-line short"></div>
-              </div>
-              <div class="voicebox-cabinet">
-                <div class="voicebox-slot-plate">
-                  <div class="voicebox-slot"></div>
+          <div class="col-lg-6">
+            <div class="lp-stage" aria-label="Complaints can be posted here">
+              <img class="lp-stage-photo" src="/assets/students-campus.jpg" alt="Students on campus, where concerns can be posted to VoiceBox">
+              <article class="lp-note-card">
+                <img src="/assets/writing-note.jpg" alt="A complaint being written before it is posted">
+                <div>
+                  <strong>Write it, then post it</strong>
+                  <span>Hostel, labs, canteen, or anonymous</span>
                 </div>
-                <div class="d-flex align-items-center justify-content-between w-100 px-2">
-                  <span class="small fw-bold text-uppercase" style="color: var(--cc-muted); letter-spacing: .06em;">Encrypted Slot</span>
-                  <span class="voicebox-lock-dot" title="Active"></span>
-                </div>
-                <div class="voicebox-front-badge">
-                  <div class="fw-bold fs-4 font-display text-white">VoiceBox</div>
-                  <div class="small text-white-50">Trackable &bull; 7-Day Escalation</div>
+              </article>
+              <div class="lp-drop" aria-hidden="true">
+                <span class="lp-slip">Hostel · water supply</span>
+                <span class="lp-slip">Lab Wi-Fi · anonymous</span>
+                <span class="lp-slip">Canteen · hygiene</span>
+                <div class="lp-slot">
+                  <i class="bi bi-inbox-fill"></i>
+                  <div>
+                    <strong>Complaints land here</strong>
+                    <span><span id="lp-posted-count">0</span> posted on campus</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -83,32 +84,130 @@
       </div>
     </section>
 
-    <!-- Animated Stat Counters -->
-    <section class="py-4" style="margin-top: -2.25rem; position: relative; z-index: 5;">
+    <section class="lp-post-band" aria-labelledby="post-band-title">
+      <div class="container">
+        <div class="lp-band-head">
+          <div>
+            <p class="lp-kicker">VoiceBox</p>
+            <h2 id="post-band-title">Choose where the complaint should go</h2>
+          </div>
+          <a href="/submit-complaint.html" class="btn btn-indigo">Open the complaint form</a>
+        </div>
+        <div class="lp-chips">
+          <a href="/submit-complaint.html?topic=Academics"><i class="bi bi-mortarboard" aria-hidden="true"></i>Academics</a>
+          <a href="/submit-complaint.html?topic=Infrastructure"><i class="bi bi-building" aria-hidden="true"></i>Infrastructure</a>
+          <a href="/submit-complaint.html?topic=Hostel"><i class="bi bi-houses" aria-hidden="true"></i>Hostel</a>
+          <a href="/submit-complaint.html?topic=Canteen"><i class="bi bi-cup-hot" aria-hidden="true"></i>Canteen</a>
+          <a href="/submit-complaint.html?topic=Transport"><i class="bi bi-bus-front" aria-hidden="true"></i>Transport</a>
+          <a href="/submit-complaint.html?topic=Safety%20and%20conduct"><i class="bi bi-shield-check" aria-hidden="true"></i>Safety</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Stat Counters (FlowTask Circular Icon Cards) -->
+    <section class="stats-strip py-2">
       <div class="container">
         <div class="row g-3">
-          <div class="col-6 col-md-3">
-            <div class="cc-card p-3 p-md-4 text-center h-100 reveal">
-              <div class="stat-card-value" style="color: var(--cc-teal);" data-counter="resolved" id="stat-resolved">0</div>
-              <div class="small text-muted fw-semibold mt-1">Complaints Resolved</div>
+          <div class="col-6 col-lg-3">
+            <div class="ft-stat-card reveal">
+              <div class="ft-stat-circle green">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              </div>
+              <div class="ft-stat-body">
+                <div class="ft-stat-label">Complaints Resolved</div>
+                <div class="ft-stat-value-row">
+                  <div class="ft-stat-value" data-counter="resolved" id="stat-resolved">0</div>
+                  <span class="ft-trend up" id="stat-resolved-rate">↑ 0%</span>
+                </div>
+                <div class="ft-stat-sub">Transparent resolution</div>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
-            <div class="cc-card p-3 p-md-4 text-center h-100 reveal">
-              <div class="stat-card-value" style="color: var(--cc-indigo);" data-counter="students" id="stat-students">0</div>
-              <div class="small text-muted fw-semibold mt-1">Registered Students</div>
+          <div class="col-6 col-lg-3">
+            <div class="ft-stat-card reveal">
+              <div class="ft-stat-circle blue">
+                <i class="bi bi-people-fill" aria-hidden="true"></i>
+              </div>
+              <div class="ft-stat-body">
+                <div class="ft-stat-label">Registered Students</div>
+                <div class="ft-stat-value-row">
+                  <div class="ft-stat-value" data-counter="students" id="stat-students">0</div>
+                  <span class="ft-trend info">Active</span>
+                </div>
+                <div class="ft-stat-sub">Verified campus members</div>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
-            <div class="cc-card p-3 p-md-4 text-center h-100 reveal">
-              <div class="stat-card-value" style="color: var(--cc-amber-dark);" data-counter="departments" id="stat-departments">0</div>
-              <div class="small text-muted fw-semibold mt-1">Campus Departments</div>
+          <div class="col-6 col-lg-3">
+            <div class="ft-stat-card reveal">
+              <div class="ft-stat-circle amber">
+                <i class="bi bi-building-fill" aria-hidden="true"></i>
+              </div>
+              <div class="ft-stat-body">
+                <div class="ft-stat-label">Campus Departments</div>
+                <div class="ft-stat-value-row">
+                  <div class="ft-stat-value" data-counter="departments" id="stat-departments">0</div>
+                  <span class="ft-trend amber">Routing</span>
+                </div>
+                <div class="ft-stat-sub">Direct department heads</div>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
-            <div class="cc-card p-3 p-md-4 text-center h-100 reveal">
-              <div class="stat-card-value" style="color: var(--cc-rose);" data-counter="returned" id="stat-returned">0</div>
-              <div class="small text-muted fw-semibold mt-1">Lost Items Returned</div>
+          <div class="col-6 col-lg-3">
+            <div class="ft-stat-card reveal">
+              <div class="ft-stat-circle violet">
+                <i class="bi bi-box2-heart-fill" aria-hidden="true"></i>
+              </div>
+              <div class="ft-stat-body">
+                <div class="ft-stat-label">Lost Items Returned</div>
+                <div class="ft-stat-value-row">
+                  <div class="ft-stat-value" data-counter="returned" id="stat-returned">0</div>
+                  <span class="ft-trend violet">Reunited</span>
+                </div>
+                <div class="ft-stat-sub">Lost &amp; Found board</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Campus Analytics Snapshot (FlowTask-style 3-Panel Row!) -->
+    <section class="py-5">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2 reveal">
+          <div>
+            <span class="section-eyebrow">Live Campus Analytics</span>
+            <h2 class="h2 fw-bold mb-1">Campus Pulse at a Glance</h2>
+            <p class="text-muted mb-0">Real-time transparency across grievances, departments, and campus activity.</p>
+          </div>
+          <a href="/track.html" class="btn btn-sm btn-outline-indigo">Track a Complaint &rarr;</a>
+        </div>
+        <div class="row g-3 reveal">
+          <div class="col-xl-4">
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <h3 class="ft-panel-title">Resolution Progress</h3>
+                <span class="ft-trend up" id="home-res-badge">Live</span>
+              </div>
+              <div id="home-dept-progress"></div>
+            </div>
+          </div>
+          <div class="col-md-6 col-xl-4">
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <h3 class="ft-panel-title">VoiceBox Overview</h3>
+              </div>
+              <div id="home-overview-donut" class="d-flex flex-column flex-grow-1"></div>
+            </div>
+          </div>
+          <div class="col-md-6 col-xl-4">
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <h3 class="ft-panel-title">This Week on Campus</h3>
+                <a href="/events.html" class="ft-panel-link">Calendar &rarr;</a>
+              </div>
+              <div id="home-week-calendar"></div>
             </div>
           </div>
         </div>
@@ -116,15 +215,15 @@
     </section>
 
     <!-- Topic Hover-Zoom Cards -->
-    <section class="py-5">
+    <section class="py-5 mt-2">
       <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2 reveal">
           <div>
-            <span class="text-uppercase fw-bold small" style="color: var(--cc-teal); letter-spacing: .08em;">VoiceBox Categories</span>
+            <span class="section-eyebrow">VoiceBox Categories</span>
             <h2 class="h1 fw-bold mb-1">Choose a topic to speak up</h2>
             <p class="text-muted mb-0">Each category routes directly to the responsible campus department head.</p>
           </div>
-          <a href="/submit-complaint.html" class="btn btn-indigo">Open VoiceBox Form &rarr;</a>
+          <a href="/submit-complaint.html" class="btn btn-indigo">Open VoiceBox Form <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
         </div>
 
         <div class="row g-4" id="topics-grid"></div>
@@ -132,13 +231,13 @@
     </section>
 
     <!-- Pinned Notices & Upcoming Events -->
-    <section class="py-5 bg-white border-top border-bottom">
+    <section class="py-5 border-top border-bottom" style="background: var(--cc-surface);">
       <div class="container">
         <div class="row g-4">
           <div class="col-lg-7 reveal">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <div>
-                <span class="text-uppercase fw-bold small" style="color: var(--cc-rose); letter-spacing: .08em;">Pinned Circulars</span>
+                <span class="section-eyebrow eyebrow-rose">Pinned Circulars</span>
                 <h2 class="h3 fw-bold mb-0">Official Campus Notices</h2>
               </div>
               <a href="/notices.html" class="btn btn-sm btn-outline-indigo">All Notices</a>
@@ -149,7 +248,7 @@
           <div class="col-lg-5 reveal">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <div>
-                <span class="text-uppercase fw-bold small" style="color: var(--cc-teal); letter-spacing: .08em;">Campus Calendar</span>
+                <span class="section-eyebrow">Campus Calendar</span>
                 <h2 class="h3 fw-bold mb-0">Upcoming Events</h2>
               </div>
               <a href="/events.html" class="btn btn-sm btn-outline-indigo">View All</a>
@@ -165,42 +264,45 @@
       <div class="container">
         <div class="row g-5 align-items-start">
           <div class="col-lg-5 reveal">
-            <span class="text-uppercase fw-bold small" style="color: var(--cc-amber-dark); letter-spacing: .08em;">One Campus Hub</span>
+            <span class="section-eyebrow eyebrow-amber">One Campus Hub</span>
             <h2 class="h2 fw-bold mb-3">More than a complaint box</h2>
             <p class="text-muted mb-4">Everything students and faculty need to coordinate campus life without scattered emails or paper slips.</p>
             <div class="d-grid gap-3">
-              <a href="/lost-found.html" class="cc-card cc-card-hover p-3 text-decoration-none d-flex align-items-center gap-3">
-                <div class="cc-brand-badge flex-shrink-0" style="background: #DFF6F3; color: var(--cc-teal-dark);">
+              <a href="/lost-found.html" class="hub-link-card">
+                <div class="ft-stat-circle green" style="width:44px;height:44px;font-size:1.1rem;">
                   <i class="bi bi-box2-heart" aria-hidden="true"></i>
                 </div>
                 <div>
                   <div class="fw-bold text-dark">Lost &amp; Found Board</div>
-                  <div class="small text-muted">Post found items, send contact requests, and mark returns.</div>
+                  <div class="small text-muted">Post found items, send private chats, and mark returns.</div>
                 </div>
+                <i class="bi bi-arrow-right hub-link-arrow" aria-hidden="true"></i>
               </a>
-              <a href="/polls.html" class="cc-card cc-card-hover p-3 text-decoration-none d-flex align-items-center gap-3">
-                <div class="cc-brand-badge flex-shrink-0" style="background: #FFF4D6; color: #8A5A00;">
+              <a href="/polls.html" class="hub-link-card">
+                <div class="ft-stat-circle amber" style="width:44px;height:44px;font-size:1.1rem;">
                   <i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i>
                 </div>
                 <div>
                   <div class="fw-bold text-dark">Feedback &amp; Campus Polls</div>
-                  <div class="small text-muted">Vote once per poll on canteen menus, shuttle timings, and workshops.</div>
+                  <div class="small text-muted">Vote once per poll on canteen menus, shuttles, and workshops.</div>
                 </div>
+                <i class="bi bi-arrow-right hub-link-arrow" aria-hidden="true"></i>
               </a>
-              <a href="/events.html" class="cc-card cc-card-hover p-3 text-decoration-none d-flex align-items-center gap-3">
-                <div class="cc-brand-badge flex-shrink-0" style="background: #FDE8EE; color: var(--cc-rose);">
+              <a href="/events.html" class="hub-link-card">
+                <div class="ft-stat-circle violet" style="width:44px;height:44px;font-size:1.1rem;">
                   <i class="bi bi-calendar-event-fill" aria-hidden="true"></i>
                 </div>
                 <div>
                   <div class="fw-bold text-dark">Campus Events &amp; RSVPs</div>
-                  <div class="small text-muted">Discover hackathons, open mics, and alumni clinics in one click.</div>
+                  <div class="small text-muted">Discover hackathons, open mics, and career clinics in one click.</div>
                 </div>
+                <i class="bi bi-arrow-right hub-link-arrow" aria-hidden="true"></i>
               </a>
             </div>
           </div>
 
           <div class="col-lg-7 reveal">
-            <span class="text-uppercase fw-bold small" style="color: var(--cc-indigo); letter-spacing: .08em;">Transparency &amp; Privacy</span>
+            <span class="section-eyebrow">Transparency &amp; Privacy</span>
             <h2 class="h2 fw-bold mb-3">How VoiceBox protects you</h2>
             <div class="accordion" id="voiceboxFaq">
               <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
@@ -240,6 +342,20 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-closing">
+      <div class="container">
+        <div class="lp-closing-card">
+          <img src="/assets/campus-bg.jpg" alt="Campus grounds">
+          <div>
+            <p class="lp-kicker">VoiceBox is open</p>
+            <h2>A complaint posted here reaches the people who can fix it.</h2>
+            <p>You receive a tracking ID such as VB-4821. Faculty see the issue, not your identity, when you choose anonymous.</p>
+            <a href="/submit-complaint.html" class="btn btn-indigo btn-lg">Drop a complaint</a>
           </div>
         </div>
       </div>

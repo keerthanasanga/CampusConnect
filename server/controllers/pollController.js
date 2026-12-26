@@ -73,13 +73,13 @@ async function votePoll(req, res, next) {
     if (outcome.error === 'INVALID_OPTION') {
       return next(new AppError('Selected option does not belong to this poll', 400, 'INVALID_OPTION'));
     }
-    if (outcome.error === 'ALREADY_VOTED') {
-      return next(new AppError('You have already voted in this poll', 409, 'ALREADY_VOTED'));
-    }
-
     return res.json({
       success: true,
-      message: 'Your vote has been recorded',
+      message: outcome.change === 'updated'
+        ? 'Your vote has been updated'
+        : outcome.change === 'unchanged'
+          ? 'Your selection is already recorded'
+          : 'Your vote has been recorded',
       data: { poll: outcome.poll }
     });
   } catch (err) {

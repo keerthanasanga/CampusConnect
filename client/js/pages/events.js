@@ -7,16 +7,17 @@ import {
   renderEmptyState,
   showToast
 } from '../common.js';
+import { renderStatCard } from '../charts.js';
 
 let currentUser = null;
 let createEventModal = null;
 let attendeesModal = null;
 
 const GRADIENTS = [
-  'linear-gradient(135deg, #173B67, #2865A3)',
-  'linear-gradient(135deg, #247FA8, #35A8D4)',
-  'linear-gradient(135deg, #C85049, #E86F63)',
-  'linear-gradient(135deg, #D99B22, #F6C453)'
+  'linear-gradient(135deg, #2563EB, #4F46E5)',
+  'linear-gradient(135deg, #7C3AED, #A78BFA)',
+  'linear-gradient(135deg, #10B981, #34D399)',
+  'linear-gradient(135deg, #F59E0B, #FB923C)'
 ];
 
 async function loadEvents() {
@@ -32,6 +33,18 @@ async function loadEvents() {
   try {
     const res = await apiRequest(`/events?${params.toString()}`);
     const items = res.data.items || [];
+    const totalRsvps = items.reduce((sum, ev) => sum + (Number(ev.attendeeCount) || 0), 0);
+    const myRsvps = items.filter((ev) => ev.isRegistered).length;
+    const catCount = new Set(items.map((ev) => ev.category)).size;
+    const kpiRow = document.getElementById('events-kpi-row');
+    if (kpiRow) {
+      kpiRow.innerHTML = `
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'blue', icon: 'bi-calendar-event-fill', label: 'Campus Events', value: items.length, sub: 'Listed right now' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'green', icon: 'bi-people-fill', label: 'Total RSVPs', value: totalRsvps, trendText: 'Live', trendTone: 'up', sub: 'Registered students' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'violet', icon: 'bi-bookmark-check-fill', label: 'Your RSVPs', value: myRsvps, sub: 'Events you joined' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'amber', icon: 'bi-tags-fill', label: 'Categories', value: catCount, sub: 'Tracks & clubs' })}</div>
+      `;
+    }
 
     if (!items.length) {
       grid.innerHTML = `<div class="col-12">${renderEmptyState({

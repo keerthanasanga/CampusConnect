@@ -1,4 +1,5 @@
 import { apiRequest } from '../api.js';
+import { renderStatCard } from '../charts.js';
 import {
   initLayout,
   escapeHtml,
@@ -257,6 +258,19 @@ async function loadItems() {
   try {
     const res = await apiRequest(`/lost-found?${params.toString()}`);
     const items = res.data.items || [];
+    const lostCount = items.filter((i) => i.itemType === 'lost').length;
+    const foundCount = items.filter((i) => i.itemType === 'found').length;
+    const returnedCount = items.filter((i) => i.status === 'returned').length;
+    const returnPct = items.length ? Math.round((returnedCount / items.length) * 100) : 0;
+    const kpiRow = document.getElementById('lf-kpi-row');
+    if (kpiRow) {
+      kpiRow.innerHTML = `
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'blue', icon: 'bi-box-seam-fill', label: 'Total Reports', value: items.length, sub: 'On the board' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'rose', icon: 'bi-search', label: 'Lost Items', value: lostCount, sub: 'Actively searched' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'violet', icon: 'bi-bag-check-fill', label: 'Found Items', value: foundCount, sub: 'Waiting for claim' })}</div>
+        <div class="col-6 col-xl-3">${renderStatCard({ tone: 'green', icon: 'bi-check-circle-fill', label: 'Returned', value: returnedCount, trendText: `↑ ${returnPct}%`, trendTone: 'up', sub: 'Reunited rate' })}</div>
+      `;
+    }
 
     if (!items.length) {
       grid.innerHTML = `<div class="col-12">${renderEmptyState({
@@ -302,7 +316,7 @@ async function loadItems() {
 
         const thumbHtml = item.photoUrl
           ? `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.title)}" class="item-thumb">`
-          : `<div class="event-banner-placeholder rounded-top-4" style="background: ${item.itemType === 'lost' ? 'linear-gradient(135deg, #C85049, #E86F63)' : 'linear-gradient(135deg, #247FA8, #35A8D4)'};"><i class="bi bi-bag-check" aria-hidden="true"></i></div>`;
+          : `<div class="event-banner-placeholder rounded-top-4" style="background: ${item.itemType === 'lost' ? 'linear-gradient(135deg, #EF4444, #F43F5E)' : 'linear-gradient(135deg, #2563EB, #4F46E5)'};"><i class="bi bi-bag-check" aria-hidden="true"></i></div>`;
 
         return `
           <div class="col-md-6 col-lg-4">

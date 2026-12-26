@@ -50,7 +50,7 @@ function renderComplaintResult(complaint, timeline) {
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
           <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="badge rounded-pill text-bg-dark fs-6 px-3">${escapeHtml(complaint.trackingId)}</span>
+            <span class="badge rounded-pill text-bg-dark font-mono fs-6 px-3">${escapeHtml(complaint.trackingId)}</span>
             ${getStatusBadge(complaint.status)}
             ${getUrgencyBadge(complaint.urgency)}
             ${complaint.isAnonymous ? '<span class="badge rounded-pill text-bg-secondary"><i class="bi bi-incognito me-1"></i>Anonymous</span>' : ''}

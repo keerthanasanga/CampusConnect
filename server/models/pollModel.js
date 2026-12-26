@@ -105,19 +105,25 @@ async function castVote({ pollId, optionId, userId }) {
   if (!option) {
     return { error: 'INVALID_OPTION' };
   }
-  const existing = await queryOne(
-    'SELECT id FROM poll_votes WHERE poll_id = ? AND user_id = ?',
-    [pollId, userId]
-  );
-  if (existing) {
-    return { error: 'ALREADY_VOTED' };
-  }
+  return runTransaction(async () => {
+    const existing = await queryOne(
+      'SELECT id, option_id FROM poll_votes WHERE poll_id = ? AND user_id = ?',
+      [pollId, userId]
+    );
+    if (existing) {
+      if (Number(existing.option_id) === Number(optionId)) {
+        return { poll: await findById(pollId, userId), change: 'unchanged' };
+      }
+      await execute('UPDATE poll_votes SET option_id = ? WHERE id = ?', [optionId, existing.id]);
+      return { poll: await findById(pollId, userId), change: 'updated' };
+    }
 
-  await execute(
-    'INSERT INTO poll_votes (poll_id, option_id, user_id) VALUES (?, ?, ?)',
-    [pollId, optionId, userId]
-  );
-  return { poll: await findById(pollId, userId) };
+    await execute(
+      'INSERT INTO poll_votes (poll_id, option_id, user_id) VALUES (?, ?, ?)',
+      [pollId, optionId, userId]
+    );
+    return { poll: await findById(pollId, userId), change: 'recorded' };
+  });
 }
 
 async function togglePollActive(pollId, isActive) {

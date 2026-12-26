@@ -359,7 +359,7 @@ describe('Campus Modules API', () => {
     expect((await foundPoster.get('/uploads/private-found-test.jpg')).status).toBe(404);
   });
 
-  test('enforces single vote per student on polls', async () => {
+  test('allows students to change their poll vote without counting a second vote', async () => {
     const studentAgent = request.agent(app);
     await studentAgent.post('/api/v1/auth/login').send({
       email: 'aarav.sharma@crestview.edu',
@@ -370,11 +370,22 @@ describe('Campus Modules API', () => {
     expect(pollsRes.status).toBe(200);
     const poll = pollsRes.body.data.items[0];
     const optionId = poll.options[0].id;
+    const changedOptionId = poll.options[1].id;
 
     const firstVote = await studentAgent.post(`/api/v1/polls/${poll.id}/vote`).send({ optionId });
     expect(firstVote.status).toBe(200);
+    expect(firstVote.body.message).toBe('Your vote has been recorded');
+    const voteCountAfterFirstChoice = firstVote.body.data.poll.totalVotes;
 
-    const secondVote = await studentAgent.post(`/api/v1/polls/${poll.id}/vote`).send({ optionId });
-    expect(secondVote.status).toBe(409);
+    const changedVote = await studentAgent.post(`/api/v1/polls/${poll.id}/vote`).send({ optionId: changedOptionId });
+    expect(changedVote.status).toBe(200);
+    expect(changedVote.body.message).toBe('Your vote has been updated');
+    expect(changedVote.body.data.poll.userVotedOptionId).toBe(changedOptionId);
+    expect(changedVote.body.data.poll.totalVotes).toBe(voteCountAfterFirstChoice);
+
+    const unchangedVote = await studentAgent.post(`/api/v1/polls/${poll.id}/vote`).send({ optionId: changedOptionId });
+    expect(unchangedVote.status).toBe(200);
+    expect(unchangedVote.body.message).toBe('Your selection is already recorded');
+    expect(unchangedVote.body.data.poll.totalVotes).toBe(voteCountAfterFirstChoice);
   });
 });
