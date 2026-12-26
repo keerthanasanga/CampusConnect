@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const departmentLabel = document.getElementById('reg-dept-label');
   const submitButton = document.getElementById('register-btn');
   let selectedRole = 'student';
+  let departmentsLoaded = false;
 
   roleButtons.forEach((button) => {
     button.addEventListener('click', () => {
@@ -37,6 +38,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       submitButton.textContent = isFaculty ? 'Create Faculty Account' : 'Create Student Account';
       submitButton.classList.toggle('btn-teal', isFaculty);
       submitButton.classList.toggle('btn-amber', !isFaculty);
+      if (isFaculty && !departmentsLoaded) {
+        const alertEl = document.getElementById('register-alert');
+        alertEl.textContent = 'Departments are not available yet. Please refresh the page and try again.';
+        alertEl.classList.remove('d-none');
+      }
     });
   });
 
@@ -59,7 +65,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       departmentInput.appendChild(option);
     });
 
-    departmentInput.disabled = departments.length === 0;
+    departmentInput.disabled = false;
+    departmentsLoaded = departments.length > 0;
     if (!departments.length) departmentInput.required = false;
   } catch (error) {
     departmentInput.replaceChildren();
@@ -67,7 +74,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     placeholder.value = '';
     placeholder.textContent = 'Unable to load departments';
     departmentInput.appendChild(placeholder);
-    departmentInput.disabled = true;
+    departmentInput.disabled = false;
+    departmentInput.required = false;
+    departmentsLoaded = false;
     console.error('Failed to load departments:', error);
   }
 
