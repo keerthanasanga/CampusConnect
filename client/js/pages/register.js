@@ -54,7 +54,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   try {
-    const res = await apiRequest('/public/departments');
+    let res;
+    try {
+      res = await apiRequest('/public/departments');
+    } catch (error) {
+      // Older deployments may not have the dedicated endpoint yet.
+      console.warn('Dedicated department endpoint unavailable; using public overview.', error);
+    }
+
+    if (!res?.data?.departments?.length) {
+      res = await apiRequest('/public/overview');
+    }
+
     const departments = res.data?.departments || [];
     departmentInput.replaceChildren();
 
