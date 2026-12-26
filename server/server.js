@@ -2,12 +2,13 @@ const env = require('./config/env');
 const { createApp } = require('./app');
 const { startEscalationJob } = require('./jobs/escalationJob');
 const { closeDb } = require('./config/db');
-const { ensureDepartments } = require('./utils/ensureDepartments');
+const { ensureDepartments, ensureBootstrapAdmin } = require('./utils/ensureDepartments');
 
 async function startServer() {
   const { initDatabase } = require('./config/db');
   await initDatabase();
   await ensureDepartments();
+  await ensureBootstrapAdmin();
   const app = createApp();
 
   const server = app.listen(env.port, () => {

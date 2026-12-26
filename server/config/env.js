@@ -20,6 +20,11 @@ const env = {
   jwtSecret: process.env.JWT_SECRET || 'dev_secret_change_in_production_campus_connect',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   cookieSecure: process.env.COOKIE_SECURE === 'true',
+  bootstrapAdmin: {
+    fullName: process.env.BOOTSTRAP_ADMIN_NAME || 'Campus Administrator',
+    email: process.env.BOOTSTRAP_ADMIN_EMAIL || '',
+    password: process.env.BOOTSTRAP_ADMIN_PASSWORD || ''
+  },
   uploadDir: process.env.UPLOAD_DIR || path.resolve(process.cwd(), 'uploads'),
   maxFileSizeMb: parseInt(process.env.MAX_FILE_SIZE_MB, 10) || 5,
   smtp: {

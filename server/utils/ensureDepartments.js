@@ -1,4 +1,6 @@
 const { queryOne, execute } = require('../config/db');
+const bcrypt = require('bcryptjs');
+const env = require('../config/env');
 
 const defaultDepartments = [
   ['Academic Affairs', 'ACAD', 'Curriculum, timetables, exam schedules, and faculty coordination.', 'academics@crestview.edu'],
@@ -21,4 +23,30 @@ async function ensureDepartments() {
   }
 }
 
-module.exports = { ensureDepartments };
+async function ensureBootstrapAdmin() {
+  const { fullName, email, password } = env.bootstrapAdmin;
+  if (!email || !password) return;
+  if (password.length < 8) {
+    throw new Error('BOOTSTRAP_ADMIN_PASSWORD must contain at least 8 characters');
+  }
+
+  const existingAdmin = await queryOne("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
+  if (existingAdmin) return;
+
+  const existingEmail = await queryOne(
+    'SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1',
+    [email.trim()]
+  );
+  if (existingEmail) {
+    throw new Error('BOOTSTRAP_ADMIN_EMAIL is already used by a non-admin account');
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  await execute(
+    `INSERT INTO users (full_name, email, roll_number, password_hash, role, department_id, avatar_color, phone)
+     VALUES (?, ?, NULL, ?, 'admin', NULL, '#16194A', '')`,
+    [fullName.trim(), email.trim().toLowerCase(), passwordHash]
+  );
+}
+
+module.exports = { ensureDepartments, ensureBootstrapAdmin };

@@ -31,6 +31,8 @@ SQLite is the default database. To use MySQL, set `DB_ENGINE=mysql` and configur
 
 The seed command creates sample records for local development and testing. Students and faculty can register through the portal; administrator accounts are institution-managed and cannot self-register. Do not use seeded development records in production.
 
+To create the first production admin, set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in the hosting environment and redeploy. The server creates that account only when no admin account exists. Keep the password in the host's environment settings rather than committing it to the repository.
+
 ---
 
 ## Environment Variables
@@ -53,6 +55,9 @@ Copy `.env.example` to `.env` and customize as needed:
 | `JWT_SECRET` | — | Secret key for signing JWTs stored in `httpOnly` cookies |
 | `JWT_EXPIRES_IN` | `7d` | JWT expiration duration |
 | `COOKIE_SECURE` | `false` | Set `true` behind HTTPS in production |
+| `BOOTSTRAP_ADMIN_NAME` | `Campus Administrator` | Name used when creating the first admin account |
+| `BOOTSTRAP_ADMIN_EMAIL` | `""` | Optional email for first admin creation; set in the hosting environment |
+| `BOOTSTRAP_ADMIN_PASSWORD` | `""` | Optional password (minimum 8 characters) for first admin creation; set in the hosting environment |
 | `UPLOAD_DIR` | `./uploads` | Directory for Multer image/PDF uploads |
 | `MAX_FILE_SIZE_MB` | `5` | Maximum upload file size (MB) |
 | `SMTP_HOST` | `""` | Optional SMTP host (logs emails to console if blank) |
