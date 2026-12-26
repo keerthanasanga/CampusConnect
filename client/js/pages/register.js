@@ -40,18 +40,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  try {
-    const res = await apiRequest('/public/overview');
-    const select = document.getElementById('reg-dept');
-    (res.data.departments || []).forEach((d) => {
+ try {
+  const res = await apiRequest('/public/overview');
+
+  console.log('Public overview response:', res);
+  console.log('Departments:', res.data?.departments);
+
+  const select = document.getElementById('reg-dept');
+
+  if (res.data?.departments?.length) {
+    res.data.departments.forEach((d) => {
       const opt = document.createElement('option');
       opt.value = d.id;
       opt.textContent = `${d.name} (${d.code})`;
       select.appendChild(opt);
     });
-  } catch {
-    // Non-blocking
+  } else {
+    console.warn('No departments received from the API.');
   }
+} catch (error) {
+  console.error('Failed to load departments:', error);
+}
 
   document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
