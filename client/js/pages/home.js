@@ -1,5 +1,5 @@
 import { apiRequest } from '../api.js';
-import { initLayout, escapeHtml, formatDate, formatDateTime, animateCounter, renderEmptyState } from '../common.js';
+import { initLayout, getDashboardUrlForRole, escapeHtml, formatDate, formatDateTime, animateCounter, renderEmptyState } from '../common.js';
 import { renderDonutChart, renderProgressList, renderWeekStrip } from '../charts.js';
 
 const TOPIC_CARDS = [
@@ -251,7 +251,11 @@ async function loadOverview() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await initLayout('home');
+  const user = await initLayout('home');
+  if (user) {
+    window.location.href = getDashboardUrlForRole(user.role);
+    return;
+  }
   renderTopicCards();
   startTypingHeadline();
   loadOverview();

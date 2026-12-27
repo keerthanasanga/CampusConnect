@@ -391,8 +391,10 @@ export async function initLayout(activeKey = '') {
   const isWorkspaceDashboard = Boolean(document.querySelector('.workspace-shell'));
 
   if (headerSlot) {
+    const dashboardHref = user ? getDashboardUrlForRole(user.role) : '/login.html';
     const navItems = [
-      { key: 'home', label: isWorkspaceDashboard ? 'Dashboard' : 'Home', href: isWorkspaceDashboard ? getDashboardUrlForRole(user?.role) : '/index.html' },
+      { key: 'home', label: isWorkspaceDashboard ? 'Dashboard' : 'Home', href: isWorkspaceDashboard ? dashboardHref : '/index.html' },
+      ...(!isWorkspaceDashboard && user ? [{ key: 'dashboard', label: 'Dashboard', href: dashboardHref }] : []),
       { key: 'submit', label: 'Submit Complaint', href: '/submit-complaint.html' },
       { key: 'track', label: 'Track', href: '/track.html' },
       { key: 'notices', label: 'Notices', href: '/notices.html' },
@@ -459,7 +461,7 @@ export async function initLayout(activeKey = '') {
       <nav class="navbar navbar-expand-lg sticky-top cc-navbar ${isWorkspaceDashboard ? 'cc-navbar-dashboard' : ''}" aria-label="Primary navigation">
         <div class="container">
           ${isWorkspaceDashboard ? '' : '<button class="navbar-toggler border-0 cc-site-menu-trigger" type="button" aria-controls="ccNavbarNav" aria-expanded="false" aria-label="Open navigation menu"><span class="navbar-toggler-icon"></span></button>'}
-          <a class="cc-brand" href="${isWorkspaceDashboard ? getDashboardUrlForRole(user?.role) : '/index.html'}" aria-label="${isWorkspaceDashboard ? 'Campus Connect dashboard' : 'Campus Connect home'}">
+          <a class="cc-brand" href="${isWorkspaceDashboard ? dashboardHref : '/index.html'}" aria-label="${isWorkspaceDashboard ? 'Campus Connect dashboard' : 'Campus Connect home'}">
             ${brandLogoHtml()}
           </a>
           ${isWorkspaceDashboard ? '<button class="cc-dashboard-menu-btn d-lg-none" type="button" data-workspace-menu-toggle aria-label="Open dashboard navigation" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>' : ''}
