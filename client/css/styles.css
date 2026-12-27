@@ -333,6 +333,14 @@ hr { border-color: var(--cc-border); opacity: 1; }
   flex-shrink: 0;
 }
 .cc-brand:hover { color: var(--cc-text-strong); }
+.cc-logo-image {
+  display: block;
+  width: 100px;
+  height: 54px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+}
 
 .cc-brand-badge {
   width: 30px;
@@ -1134,7 +1142,7 @@ input[type="file"].form-control {
 @media (max-width: 991.98px) {
   .cc-navbar > .container { width: 100%; min-width: 0; flex-wrap: nowrap; gap: 0.45rem; padding-inline: 0.65rem; }
   .cc-navbar .cc-brand { min-width: 0; margin-right: auto; overflow: visible; }
-  .cc-navbar .cc-brand .cc-logo { flex: 0 0 auto; }
+  .cc-navbar .cc-brand .cc-logo-image { flex: 0 0 auto; width: 88px; height: 48px; }
   .cc-mobile-account { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.3rem; }
   .cc-mobile-account .cc-mobile-logout-btn { width: auto; min-width: 34px; gap: 0.25rem; padding: 0 0.48rem; font-size: 0.68rem; white-space: nowrap; }
   .cc-mobile-signin { min-height: 34px; padding-inline: 0.62rem; }

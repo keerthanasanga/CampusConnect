@@ -367,20 +367,7 @@ function mountCommandPalette(navItems, user) {
 }
 
 function brandLogoHtml() {
-  return `
-    <span class="cc-logo" aria-hidden="true">
-      <svg class="cc-logo-cap" viewBox="0 0 64 40" focusable="false">
-        <polygon points="32,2 62,14 32,26 2,14" fill="currentColor"></polygon>
-        <path d="M16 18v8c6 7 26 7 32 0v-8" fill="currentColor"></path>
-        <path d="M34 14v16" stroke="#F5C451" stroke-width="2" stroke-linecap="round"></path>
-        <circle cx="34" cy="32" r="2.4" fill="#F5C451"></circle>
-      </svg>
-      <span class="cc-logo-lockup">
-        <span class="cc-logo-c">C</span>
-        <span class="cc-logo-stack"><span>AMPUS</span><span>ONNECT</span></span>
-      </span>
-    </span>
-  `;
+  return '<img class="cc-logo-image" src="/assets/campus-connect-logo.png" alt="Campus Connect">';
 }
 
 export async function initLayout(activeKey = '') {
