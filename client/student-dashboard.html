@@ -21,7 +21,10 @@
         <aside class="workspace-sidebar" aria-label="Student workspace navigation">
           <div class="sidebar-section-label">My Space</div>
           <nav class="sidebar-nav">
-            <button class="sidebar-link is-active" type="button" data-stu-view="list">
+            <a class="sidebar-link is-active" href="/student-dashboard.html">
+              <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+            <button class="sidebar-link" type="button" data-stu-view="list">
               <i class="bi bi-list-ul"></i><span>My Complaints</span>
               <span class="sidebar-count" id="stu-sb-total">0</span>
             </button>
@@ -47,6 +50,7 @@
             <a href="/submit-complaint.html" class="btn btn-promo text-decoration-none">Drop a Concern &rarr;</a>
           </div>
         </aside>
+        <button class="workspace-sidebar-backdrop" type="button" data-workspace-menu-backdrop aria-label="Close dashboard navigation"></button>
 
         <div class="workspace-main">
           <div class="workspace-topbar">

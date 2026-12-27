@@ -388,10 +388,11 @@ export async function initLayout(activeKey = '') {
   const footerSlot = document.getElementById('app-footer');
 
   const user = await getCurrentUser();
+  const isWorkspaceDashboard = Boolean(document.querySelector('.workspace-shell'));
 
   if (headerSlot) {
     const navItems = [
-      { key: 'home', label: 'Home', href: '/index.html' },
+      { key: 'home', label: isWorkspaceDashboard ? 'Dashboard' : 'Home', href: isWorkspaceDashboard ? getDashboardUrlForRole(user?.role) : '/index.html' },
       { key: 'submit', label: 'Submit Complaint', href: '/submit-complaint.html' },
       { key: 'track', label: 'Track', href: '/track.html' },
       { key: 'notices', label: 'Notices', href: '/notices.html' },
@@ -424,9 +425,6 @@ export async function initLayout(activeKey = '') {
           <button type="button" id="cc-command-open" class="cc-nav-search-btn" aria-label="Search campus pages" aria-keyshortcuts="Control+K Meta+K">
             <i class="bi bi-search" aria-hidden="true"></i><span>Quick find</span><span class="cc-cmd-hint">Ctrl K</span>
           </button>
-          <a href="${getDashboardUrlForRole(user.role)}" class="btn btn-sm btn-outline-indigo">
-            <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
-          </a>
           <div class="dropdown">
             <button class="btn btn-sm btn-indigo dropdown-toggle d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-person-circle" aria-hidden="true"></i>
@@ -458,14 +456,19 @@ export async function initLayout(activeKey = '') {
 
     headerSlot.innerHTML = `
       <a class="skip-link" href="#main-content">Skip to main content</a>
-      <nav class="navbar navbar-expand-lg sticky-top cc-navbar" aria-label="Primary navigation">
+      <nav class="navbar navbar-expand-lg sticky-top cc-navbar ${isWorkspaceDashboard ? 'cc-navbar-dashboard' : ''}" aria-label="Primary navigation">
         <div class="container">
-          <a class="cc-brand" href="/index.html" aria-label="Campus Connect home">
+          ${isWorkspaceDashboard ? '' : '<button class="navbar-toggler border-0 cc-site-menu-trigger" type="button" aria-controls="ccNavbarNav" aria-expanded="false" aria-label="Open navigation menu"><span class="navbar-toggler-icon"></span></button>'}
+          <a class="cc-brand" href="${isWorkspaceDashboard ? getDashboardUrlForRole(user?.role) : '/index.html'}" aria-label="${isWorkspaceDashboard ? 'Campus Connect dashboard' : 'Campus Connect home'}">
             ${brandLogoHtml()}
           </a>
-          <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ccNavbarNav" aria-controls="ccNavbarNav" aria-expanded="false" aria-label="Toggle navigation menu">
-            <span class="navbar-toggler-icon"></span>
-          </button>
+          ${isWorkspaceDashboard ? '<button class="cc-dashboard-menu-btn d-lg-none" type="button" data-workspace-menu-toggle aria-label="Open dashboard navigation" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>' : ''}
+          ${user ? `
+          <div class="cc-mobile-account d-lg-none">
+            <a class="cc-mobile-account-btn" href="/profile.html" aria-label="Profile" title="Profile"><i class="bi bi-person-circle" aria-hidden="true"></i></a>
+            <button type="button" class="cc-mobile-account-btn cc-mobile-logout-btn" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button>
+          </div>` : ''}
+          ${!user ? '<a class="cc-mobile-signin d-lg-none" href="/login.html">Sign in</a>' : ''}
           <div class="collapse navbar-collapse" id="ccNavbarNav">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
               ${linksHtml}
@@ -473,6 +476,7 @@ export async function initLayout(activeKey = '') {
             ${authHtml}
           </div>
         </div>
+        ${isWorkspaceDashboard ? '' : '<button class="cc-site-nav-backdrop" type="button" data-site-nav-backdrop aria-label="Close navigation menu"></button>'}
       </nav>
     `;
 
@@ -486,21 +490,88 @@ export async function initLayout(activeKey = '') {
       });
     }
 
-    const logoutBtn = document.getElementById('cc-logout-btn');
-    if (logoutBtn) {
+    const handleLogout = async () => {
+      try {
+        await apiRequest('/auth/logout', { method: 'POST' });
+        currentUserCache = null;
+        showToast('Logged out successfully', 'info');
+        setTimeout(() => {
+          window.location.href = '/index.html';
+        }, 350);
+      } catch (err) {
+        showToast(err.message, 'danger');
+      }
+    };
+    document.querySelectorAll('#cc-logout-btn, .cc-mobile-logout-btn').forEach((logoutBtn) => {
       logoutBtn.addEventListener('click', async () => {
-        try {
-          await apiRequest('/auth/logout', { method: 'POST' });
-          currentUserCache = null;
-          showToast('Logged out successfully', 'info');
-          setTimeout(() => {
-            window.location.href = '/index.html';
-          }, 350);
-        } catch (err) {
-          showToast(err.message, 'danger');
+        await handleLogout();
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-workspace-menu-toggle]').forEach((toggle) => {
+    const sidebar = toggle.closest('.workspace-sidebar');
+    const drawer = document.querySelector('.workspace-sidebar');
+    if (!sidebar && !drawer) return;
+    toggle.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('is-open');
+      document.body.classList.toggle('dashboard-drawer-open', isOpen);
+      document.querySelectorAll('[data-workspace-menu-toggle]').forEach((button) => {
+        button.setAttribute('aria-expanded', String(isOpen));
+        if (button.classList.contains('cc-dashboard-menu-btn')) {
+          button.setAttribute('aria-label', isOpen ? 'Close dashboard navigation' : 'Open dashboard navigation');
+          button.innerHTML = `<i class="bi ${isOpen ? 'bi-x-lg' : 'bi-list'}" aria-hidden="true"></i>`;
         }
       });
+    });
+  });
+
+  const siteNav = document.querySelector('.cc-navbar:not(.cc-navbar-dashboard)');
+  const siteNavTrigger = document.querySelector('.cc-site-menu-trigger');
+  const closeSiteNav = () => {
+    if (!siteNav || !siteNavTrigger) return;
+    siteNav.classList.remove('cc-mobile-nav-open');
+    siteNavTrigger.setAttribute('aria-expanded', 'false');
+    siteNavTrigger.setAttribute('aria-label', 'Open navigation menu');
+    siteNavTrigger.innerHTML = '<span class="navbar-toggler-icon"></span>';
+    document.body.classList.remove('dashboard-drawer-open');
+  };
+  if (siteNav && siteNavTrigger) {
+    siteNavTrigger.addEventListener('click', () => {
+      const isOpen = siteNav.classList.toggle('cc-mobile-nav-open');
+      siteNavTrigger.setAttribute('aria-expanded', String(isOpen));
+      siteNavTrigger.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+      siteNavTrigger.innerHTML = `<i class="bi ${isOpen ? 'bi-x-lg' : 'bi-list'}" aria-hidden="true"></i>`;
+      document.body.classList.toggle('dashboard-drawer-open', isOpen);
+    });
+    siteNav.querySelector('[data-site-nav-backdrop]')?.addEventListener('click', closeSiteNav);
+    siteNav.querySelectorAll('#ccNavbarNav a').forEach((link) => link.addEventListener('click', closeSiteNav));
+  }
+
+  const workspaceSidebar = document.querySelector('.workspace-sidebar');
+  const closeWorkspaceDrawer = () => {
+    if (!workspaceSidebar) return;
+    workspaceSidebar.classList.remove('is-open');
+    document.body.classList.remove('dashboard-drawer-open');
+    document.querySelectorAll('[data-workspace-menu-toggle]').forEach((button) => {
+      button.setAttribute('aria-expanded', 'false');
+      if (button.classList.contains('cc-dashboard-menu-btn')) {
+        button.setAttribute('aria-label', 'Open dashboard navigation');
+        button.innerHTML = '<i class="bi bi-list" aria-hidden="true"></i>';
+      }
+    });
+  };
+  document.querySelectorAll('[data-workspace-menu-backdrop]').forEach((backdrop) => backdrop.addEventListener('click', closeWorkspaceDrawer));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeWorkspaceDrawer();
+      closeSiteNav();
     }
+  });
+  if (workspaceSidebar) {
+    workspaceSidebar.addEventListener('click', (event) => {
+      if (event.target.closest('a, .sidebar-link') && !event.target.closest('[data-workspace-menu-toggle]')) closeWorkspaceDrawer();
+    });
   }
 
   if (footerSlot) {
