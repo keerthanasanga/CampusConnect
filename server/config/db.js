@@ -6,17 +6,50 @@ const env = require('./env');
 let dbInstance = null;
 let dbReady = null;
 const transactionConnection = new AsyncLocalStorage();
+let tursoClient = null;
 const isMysql = env.dbEngine === 'mysql' && env.nodeEnv !== 'test';
+const isTurso = env.dbEngine === 'turso' && env.nodeEnv !== 'test';
 
-if (!['mysql', 'sqlite'].includes(env.dbEngine)) {
-  throw new Error(`Unsupported DB_ENGINE "${env.dbEngine}". Use "sqlite" or "mysql".`);
+if (!['mysql', 'sqlite', 'turso'].includes(env.dbEngine)) {
+  throw new Error(
+    `Unsupported DB_ENGINE "${env.dbEngine}". Use "sqlite", "mysql", or "turso".`
+  );
 }
-
 function toPlainObject(row) {
   if (!row || typeof row !== 'object') return row;
   return { ...row };
 }
+async function initTursoDatabase() {
+  console.log('Connecting to Turso database:', env.turso.url);
+  if (dbReady) {
+    return dbReady;
+  }
 
+  if (!env.turso.url || !env.turso.authToken) {
+    throw new Error('Turso database URL or authentication token is missing.');
+  }
+
+  const { createClient } = require('@libsql/client');
+
+  tursoClient = createClient({
+    url: env.turso.url,
+    authToken: env.turso.authToken
+  });
+
+  dbReady = (async () => {
+    await createSchema(tursoClient);
+    return tursoClient;
+  })().catch(async (err) => {
+    await tursoClient.close();
+    tursoClient = null;
+    dbReady = null;
+    throw err;
+  });
+
+  return dbReady;
+}
+
+ 
 function getDbPath() {
   if (process.env.NODE_ENV === 'test' && process.env.TEST_DB_PATH) {
     return process.env.TEST_DB_PATH;
@@ -28,6 +61,9 @@ function initDatabase(customPath, { force = false } = {}) {
   if (dbInstance && !force && !customPath) {
     return dbReady || dbInstance;
   }
+  if (isTurso) {
+  return initTursoDatabase();
+}
   if (isMysql) {
     const mysql = require('mysql2/promise');
     dbInstance = mysql.createPool({
@@ -73,8 +109,14 @@ function getDb() {
   }
   return dbInstance;
 }
+async function closeDb() {
+  if (isTurso && tursoClient) {
+    await tursoClient.close();
+    tursoClient = null;
+    dbReady = null;
+    return;
+  }
 
-function closeDb() {
   if (dbInstance) {
     if (isMysql) {
       const pool = dbInstance;
@@ -82,29 +124,59 @@ function closeDb() {
       dbReady = null;
       return pool.end();
     }
+
     dbInstance.close();
     dbInstance = null;
   }
 }
 
-function queryOne(sql, params = []) {
+async function queryOne(sql, params = []) {
   if (isMysql) return mysqlQuery(sql, params, true);
+
+  if (isTurso) {
+    await dbReady;
+    const connection = transactionConnection.getStore() || tursoClient;
+    const result = await connection.execute({ sql, args: params });
+    return result.rows[0] ? toPlainObject(result.rows[0]) : null;
+  }
+
   const stmt = getDb().prepare(sql);
   const row = stmt.get(...params);
   return row ? toPlainObject(row) : null;
 }
 
-function queryAll(sql, params = []) {
+async function queryAll(sql, params = []) {
   if (isMysql) return mysqlQuery(sql, params, false);
+
+  if (isTurso) {
+    await dbReady;
+    const connection = transactionConnection.getStore() || tursoClient;
+    const result = await connection.execute({ sql, args: params });
+    return result.rows.map(toPlainObject);
+  }
+
   const stmt = getDb().prepare(sql);
   const rows = stmt.all(...params);
   return rows.map(toPlainObject);
 }
 
-function execute(sql, params = []) {
+async function execute(sql, params = []) {
   if (isMysql) return mysqlExecute(sql, params);
+
+  if (isTurso) {
+    await dbReady;
+    const connection = transactionConnection.getStore() || tursoClient;
+    const result = await connection.execute({ sql, args: params });
+
+    return {
+      changes: Number(result.rowsAffected || 0),
+      lastInsertRowid: Number(result.lastInsertRowid || 0)
+    };
+  }
+
   const stmt = getDb().prepare(sql);
   const result = stmt.run(...params);
+
   return {
     changes: Number(result.changes || 0),
     lastInsertRowid: Number(result.lastInsertRowid || 0)
@@ -113,10 +185,14 @@ function execute(sql, params = []) {
 
 function runTransaction(fn) {
   if (isMysql) return runMysqlTransaction(fn);
+  if (isTurso) return runTursoTransaction(fn);
+
   const db = getDb();
   db.exec('BEGIN IMMEDIATE;');
+
   try {
     const result = fn();
+
     if (result && typeof result.then === 'function') {
       return result.then((value) => {
         db.exec('COMMIT;');
@@ -126,6 +202,7 @@ function runTransaction(fn) {
         throw err;
       });
     }
+
     db.exec('COMMIT;');
     return result;
   } catch (err) {
@@ -164,6 +241,20 @@ async function runMysqlTransaction(fn) {
     throw err;
   } finally {
     connection.release();
+  }
+}
+async function runTursoTransaction(fn) {
+  await dbReady;
+
+  const transaction = await tursoClient.transaction('write');
+
+  try {
+    const result = await transactionConnection.run(transaction, fn);
+    await transaction.commit();
+    return result;
+  } catch (err) {
+    await transaction.rollback();
+    throw err;
   }
 }
 
@@ -312,7 +403,7 @@ async function createMysqlSchema(pool) {
 }
 
 function createSchema(db) {
-  db.exec(`
+  const schemaSql = `
     CREATE TABLE IF NOT EXISTS departments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
@@ -499,7 +590,14 @@ function createSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_notices_pinned ON notices(is_pinned);
     CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date);
     CREATE INDEX IF NOT EXISTS idx_lost_found_status ON lost_found_items(status);
-  `);
+  `;
+
+  if (typeof db.exec === 'function') {
+    db.exec(schemaSql);
+    return;
+  }
+
+  return db.executeMultiple(schemaSql);
 }
 
 module.exports = {
@@ -510,5 +608,6 @@ module.exports = {
   queryAll,
   execute,
   runTransaction,
-  isMysql: () => isMysql
+  isMysql: () => isMysql,
+  isTurso: () => isTurso
 };

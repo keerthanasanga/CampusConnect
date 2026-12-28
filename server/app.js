@@ -21,7 +21,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 
 function createApp() {
-  initDatabase();
+  
 
   const app = express();
   app.set('trust proxy', 1);

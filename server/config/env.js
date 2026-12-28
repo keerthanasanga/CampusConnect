@@ -9,6 +9,10 @@ const env = {
   appUrl: process.env.APP_URL || 'http://localhost:5000',
   collegeName: process.env.COLLEGE_NAME || 'Crestview Institute of Technology',
   dbEngine: (process.env.DB_ENGINE || 'sqlite').toLowerCase(),
+  turso: {
+  url: process.env.TURSO_DATABASE_URL || '',
+  authToken: process.env.TURSO_AUTH_TOKEN || ''
+},
   dbPath: process.env.DB_PATH || path.resolve(process.cwd(), 'server/data/campusconnect.db'),
   mysql: {
     host: process.env.MYSQL_HOST || 'localhost',
