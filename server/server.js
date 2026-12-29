@@ -1,3 +1,4 @@
+
 const env = require('./config/env');
 const { createApp } = require('./app');
 const { startEscalationJob } = require('./jobs/escalationJob');
@@ -11,8 +12,8 @@ async function startServer() {
   await ensureBootstrapAdmin();
   const app = createApp();
 
-  const server = app.listen(env.port, () => {
-    console.log(`Campus Connect server running on ${env.appUrl} (${env.nodeEnv})`);
+  const server = app.listen(env.port, '0.0.0.0', () => {
+    console.log(`Campus Connect server running on port ${env.port} (${env.nodeEnv})`);
     startEscalationJob();
   });
 
